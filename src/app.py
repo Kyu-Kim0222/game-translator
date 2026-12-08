@@ -1,6 +1,6 @@
 """번역기 실행 파일: 단축키 → 게임 창 캡처 → 글자 읽기 → 번역 → 게임 위에 표시.
 
-실행: python -m src.app minecraft     (마지막 단어 = profiles/ 안의 게임 프로필)
+실행: python -m src.app minecraft     (마지막 단어 = profiles/ 안의 게임 프로필. 빼면 general = 아무 게임)
 사용: 게임 화면에서 F9 → 번역이 원문 위에 뜬다. 다시 F9 → 번역을 지운다.
       끝내려면 이 창(터미널)에서 Ctrl+C.
 """
@@ -60,13 +60,14 @@ def run_pipeline(events, profile):
         jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
         for i, job in enumerate(as_completed(jobs), 1):
             p = jobs[job]
-            events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(image, p["box"]))
+            if job.result():  # 번역이 실패(빈 문자열)하면 원문을 가리지 않고 그대로 둔다
+                events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(image, p["box"]))
             events.status.emit(f"번역 중… {i}/{len(paragraphs)}" if i < len(paragraphs) else "")
     events.status.emit("")
 
 
 def main():
-    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else "minecraft")
+    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else "general")
     app = QApplication(sys.argv)
     signal.signal(signal.SIGINT, signal.SIG_DFL)  # 터미널에서 Ctrl+C로 끌 수 있게
     overlay, events = Overlay(), Events()

@@ -69,4 +69,8 @@ def translate(text: str, profile: dict | None = None) -> str:
     if missing:
         lines += f"- 주의: 번역문에 다음 단어를 반드시 그대로 넣는다: {', '.join(missing)}\n"
         result = _ask(PROMPT.format(profile=lines, text=text))
+    # 번역이 원문보다 훨씬 길면 번역이 아니라 모델의 설명·헛소리다 (예: "Rogue" → "만약 특정 아이템이라면…").
+    # 이런 결과는 화면에 띄우지 않도록 빈 문자열로 돌려준다.
+    if len(result) > max(3 * len(text), len(text) + 30):
+        return ""
     return result

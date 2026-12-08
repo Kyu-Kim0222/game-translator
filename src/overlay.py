@@ -10,6 +10,8 @@ from PySide6.QtWidgets import QWidget
 
 PAD = 4
 MIN_FONT = 11
+# 보통은 띄어쓰기에서 줄을 바꾸고, 한 단어가 상자보다 넓으면 글자 단위로 바꾼다 (한국어는 그래도 읽힌다)
+WORD, ANYWHERE = Qt.TextWordWrap, Qt.TextWrapAnywhere
 
 
 class Overlay(QWidget):
@@ -38,25 +40,35 @@ class Overlay(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
+        layouts = []
         for (l, t, r, b), line_height, text, bg, fg in self.items:
-            # 원문 글자 크기에서 시작해, 원문 상자 안에 다 들어갈 때까지 글자를 줄인다
+            # 원문 글자 크기에서 시작해, 원문 상자 안에 (높이도 폭도) 다 들어갈 때까지 글자를 줄인다
             width = max(r - l, 60)
             size = max(MIN_FONT, int(line_height * 0.75))
             font = QFont("Malgun Gothic")
             while True:
                 font.setPixelSize(size)
-                need = QFontMetrics(font).boundingRect(QRect(0, 0, width, 10000), Qt.TextWordWrap, text)
+                wrap = WORD
+                need = QFontMetrics(font).boundingRect(QRect(0, 0, width, 10000), wrap, text)
+                if need.width() > width:
+                    wrap = ANYWHERE
+                    need = QFontMetrics(font).boundingRect(QRect(0, 0, width, 10000), wrap, text)
                 if need.height() <= b - t or size <= MIN_FONT:
                     break
                 size -= 1
-            # 최소 크기로도 안 들어가면 상자를 아래로 늘린다 (말풍선 대체는 T1.6에서)
+            # 최소 크기로도 안 들어가면 상자를 아래로 늘린다
             rect = QRect(l - PAD, t - PAD, width + 2 * PAD, max(b - t, need.height()) + 2 * PAD)
-            p.setFont(font)
-            p.setPen(Qt.NoPen)
+            layouts.append((rect, font, wrap, text, bg, fg))
+        # 배경 상자를 모두 먼저 칠하고 글자는 나중에 쓴다.
+        # 그래야 옆 문단의 상자가 이미 쓴 글자의 위아래를 덮어 잘라 먹지 않는다.
+        p.setPen(Qt.NoPen)
+        for rect, _, _, _, bg, _ in layouts:
             p.setBrush(QColor(*bg))  # 원래 배경색, 불투명: 원문이 비쳐 보이지 않게
             p.drawRect(rect)
+        for rect, font, wrap, text, _, fg in layouts:
+            p.setFont(font)
             p.setPen(QColor(*fg))
-            p.drawText(rect.adjusted(PAD, PAD, -PAD, -PAD), Qt.TextWordWrap | Qt.AlignLeft | Qt.AlignTop, text)
+            p.drawText(rect.adjusted(PAD, PAD, -PAD, -PAD), wrap | Qt.AlignLeft | Qt.AlignTop, text)
         if self.status:
             font = QFont("Malgun Gothic")
             font.setPixelSize(16)
