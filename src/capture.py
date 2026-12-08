@@ -25,6 +25,29 @@ def foreground_window_rect():
     return rect.left, rect.top, rect.right, rect.bottom
 
 
+BROWSERS = {"chrome.exe", "whale.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"}
+BROWSER_TOP = 90  # 100% 화면 배율에서 탭 줄 + 주소창 높이(픽셀). 배율에 맞춰 늘린다
+
+
+def browser_top_margin():
+    """맨 앞 창이 인터넷 브라우저면, 위쪽 탭·주소창 높이(픽셀)를 돌려준다. 아니면 0. (FR-18)
+    창 주인 프로그램 이름만 보는 가벼운 확인이라 메모리를 더 쓰지 않는다."""
+    hwnd = user32.GetForegroundWindow()
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid.value)  # 이름만 읽는 권한
+    if not handle:
+        return 0
+    try:
+        buf, size = ctypes.create_unicode_buffer(512), wintypes.DWORD(512)
+        ctypes.windll.kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(size))
+    finally:
+        ctypes.windll.kernel32.CloseHandle(handle)
+    if buf.value.rsplit("\\", 1)[-1].lower() not in BROWSERS:
+        return 0
+    return int(BROWSER_TOP * user32.GetDpiForWindow(hwnd) / 96)
+
+
 def capture_foreground(region=None):
     """맨 앞 창(또는 사용자가 정한 영역 region)을 캡처해 (이미지, 화면 좌표)를 돌려준다."""
     l, t, r, b = region or foreground_window_rect()

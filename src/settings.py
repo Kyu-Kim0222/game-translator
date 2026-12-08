@@ -41,6 +41,8 @@ DEFAULTS = {
     "profile": "general",  # profiles/ 안의 게임 프로필 이름
     "auto": True,          # 화면이 바뀌면 자동 번역 (FR-1, 사용자 확정: 기본으로 켬)
     "region": None,        # 번역할 영역 [왼쪽, 위, 오른쪽, 아래]. 없으면 맨 앞 창 전체 (FR-9)
+    "enabled": True,       # 번역 켜기/끄기 (FR-16)
+    "welcomed": False,     # 처음 실행 안내를 봤는지 (FR-17)
 }
 
 

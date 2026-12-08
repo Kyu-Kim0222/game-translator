@@ -4,7 +4,9 @@
 - 작업 표시줄 오른쪽 아래의 "번" 아이콘을 누르면 게임 고르기, 자동 번역 켜기/끄기, 끄기 메뉴가 나온다.
 - F9  : 지금 화면 번역 / 번역 지우기
 - Esc : 번역 중이면 멈추고, 떠 있는 번역을 지운다
-- F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다
+- F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다. 한 번 더 누르면 영역 해제
+- "번" 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
+- 인터넷 브라우저 창에서는 위쪽 탭·주소창을 번역하지 않는다 (FR-18)
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
 - F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
 - 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
@@ -28,7 +30,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSy
 from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
-from src.capture import capture_foreground  # noqa: E402
+from src.capture import browser_top_margin, capture_foreground  # noqa: E402
 from src.colors import as_array, box_colors  # noqa: E402
 from src.modpack import default_folder  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
@@ -40,6 +42,7 @@ from src.report import FOLDER as REPORT_FOLDER, save_report  # noqa: E402
 from src.setup_check import ensure_ready, start_ollama  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
 from src.watcher import Watcher  # noqa: E402
+from src.welcome import Welcome  # noqa: E402
 
 VK_ESCAPE, VK_F7, VK_F8, VK_F9, VK_F10 = 0x1B, 0x76, 0x77, 0x78, 0x79
 TRANSLATE, REPORT, PICK = 1, 2, 3  # 단축키 번호
@@ -74,7 +77,11 @@ def run_pipeline(events, profile, region=None, cancel=None):
     results = []
     events.started.emit(rect)
     events.status.emit("글자 읽는 중…")
-    paragraphs = group_paragraphs(lines_to_translate(read_lines(image)), image)
+    lines = lines_to_translate(read_lines(image))
+    if region is None:  # 브라우저면 위쪽 탭·주소창 글자는 뺀다 (FR-18)
+        top = browser_top_margin()
+        lines = [x for x in lines if x["box"][1] >= top]
+    paragraphs = group_paragraphs(lines, image)
     pixels = as_array(image)
     # 문단 4개를 동시에 번역 요청한다. 그래픽카드가 한꺼번에 처리해서 한 개씩보다 약 3배 빠르다.
     with ThreadPoolExecutor(4) as pool:
@@ -92,13 +99,14 @@ def run_pipeline(events, profile, region=None, cancel=None):
     return {"image": image, "rect": rect, "profile": profile["game"], "results": results}
 
 
-def tray_icon():
+def tray_icon(on=True):
+    color = QColor(52, 120, 246) if on else QColor(140, 140, 140)
     pix = QPixmap(64, 64)
     pix.fill(QColor(0, 0, 0, 0))
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(QColor(52, 120, 246))
-    p.setPen(QColor(52, 120, 246))
+    p.setBrush(color)
+    p.setPen(color)
     p.drawRoundedRect(2, 2, 60, 60, 14, 14)
     font = QFont("Malgun Gothic")
     font.setPixelSize(40)
@@ -141,12 +149,21 @@ class TranslatorApp:
         self.peek_timer.start(50)
         self.build_tray()
         self.set_auto(self.settings["auto"])
+        self.tray.setIcon(tray_icon(self.settings["enabled"]))
+        if not self.settings["welcomed"]:  # 처음 실행이면 사용법 안내 (FR-17)
+            Welcome().exec()
+            self.settings["welcomed"] = True
+            config.save(self.settings)
 
     # ---------- 작업 표시줄 아이콘 메뉴 ----------
     def build_tray(self):
         self.tray = QSystemTrayIcon(tray_icon())
         self.tray.setToolTip("게임 번역기 (F9 번역, F8 원문 보기, F10 문제 저장)")
         menu = QMenu()
+        self.enable_action = QAction("번역 켜기", menu, checkable=True, checked=self.settings["enabled"])
+        self.enable_action.triggered.connect(self.set_enabled)
+        menu.addAction(self.enable_action)
+        menu.addSeparator()
         games = menu.addMenu("게임 고르기")
         group = QActionGroup(menu)
         for path in sorted(translator.PROFILES.glob("*.json")):
@@ -159,7 +176,7 @@ class TranslatorApp:
         self.auto_action = QAction("화면이 바뀌면 자동 번역", menu, checkable=True)
         self.auto_action.triggered.connect(self.set_auto)
         menu.addAction(self.auto_action)
-        menu.addAction("번역할 영역 고르기 (F7)", self.picker.open)
+        menu.addAction("번역할 영역 고르기 (F7)", self.toggle_region)
         self.clear_region_action = menu.addAction("영역 지우기 (창 전체 번역)", lambda: self.set_region(None))
         self.clear_region_action.setEnabled(bool(self.settings["region"]))
         sizes = menu.addMenu("번역 모델 크기")
@@ -175,8 +192,12 @@ class TranslatorApp:
         menu.addSeparator()
         self.pre_action = menu.addAction("모드팩 미리 번역하기…", self.toggle_pretranslate)
         menu.addAction("문제 저장 폴더 열기", self.open_reports)
+        menu.addAction("사용법 보기", lambda: Welcome().exec())
         menu.addAction("끄기", self.app.quit)
         self.tray.setContextMenu(menu)
+        # 아이콘을 왼쪽 클릭하면 번역 켜기/끄기 (오른쪽 클릭은 메뉴)
+        self.tray.activated.connect(
+            lambda reason: reason == QSystemTrayIcon.Trigger and self.set_enabled(not self.settings["enabled"]))
         self.tray.show()
         self.tray.showMessage("게임 번역기", "준비 완료! 게임에서 F9를 누르면 번역해요.", QSystemTrayIcon.Information, 4000)
 
@@ -185,11 +206,23 @@ class TranslatorApp:
         config.save(self.settings)
         self.profile = translator.load_profile(name)
 
+    def set_enabled(self, on):
+        """번역 켜기/끄기 (FR-16). 끄면 자동 번역도 멈추고, 단축키도 무시하고, 떠 있는 번역도 지운다."""
+        self.settings["enabled"] = bool(on)
+        config.save(self.settings)
+        self.enable_action.setChecked(bool(on))
+        self.tray.setIcon(tray_icon(on))
+        if not on:
+            self.cancel.set()
+            self.overlay.hide()
+        self.set_auto(self.settings["auto"])
+        self.tray.showMessage("게임 번역기", "번역을 켰어요" if on else "번역을 껐어요. 아이콘을 누르면 다시 켜져요")
+
     def set_auto(self, on):
         self.settings["auto"] = bool(on)
         config.save(self.settings)
         self.auto_action.setChecked(bool(on))
-        if on:
+        if on and self.settings["enabled"]:
             self.watch_timer.start(400)
         else:
             self.watch_timer.stop()
@@ -204,6 +237,15 @@ class TranslatorApp:
             self.tray.showMessage("게임 번역기", "이제 고른 영역 안만 번역해요. 영역 지우기는 \"번\" 아이콘 메뉴에서.")
             self.watcher.mark_translated(self.region())
             self.translate_now()
+
+    def toggle_region(self):
+        """F7: 영역이 없으면 고르고, 이미 있으면 풀어서 화면 전체를 번역한다."""
+        if self.settings["region"]:
+            self.set_region(None)
+            self.tray.showMessage("게임 번역기", "영역을 풀었어요. 이제 화면 전체를 번역해요.")
+        else:
+            self.overlay.hide()
+            self.picker.open()
 
     def region(self):
         return tuple(self.settings["region"]) if self.settings["region"] else None
@@ -282,11 +324,12 @@ class TranslatorApp:
             self.overlay.show_over(rect)
 
     def on_hotkey(self, key_id):
+        if not self.settings["enabled"]:  # 번역이 꺼져 있으면 단축키도 쉰다
+            return
         if key_id == REPORT:
             self.on_report()
         elif key_id == PICK:
-            self.overlay.hide()
-            self.picker.open()
+            self.toggle_region()
         elif self.overlay.isVisible() and not self.busy.is_set():  # 번역이 떠 있으면 지운다
             self.overlay.hide()
         else:

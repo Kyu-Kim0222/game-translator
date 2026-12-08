@@ -42,6 +42,7 @@
 - [x] T2.12 영역 선택 번역: F7 또는 메뉴로 영역 고르기, 영역 지우기 (FR-9, `src/region_picker.py`) — 검증: 영역 안 글자만 번역됨
 - [x] T2.13 번역 엔진(Ollama)이 꺼져 있으면 다시 켜고 번역
 - [x] T2.14 모드팩 미리 번역 (FR-15, `src/modpack.py`, `src/pretranslate.py`, `python tests/test_modpack.py`). 남은 것: 실제 CurseForge 모드팩으로 확인, "Nutrients: %s" 같은 자리표시 문장 맞추기
+- [x] T2.15 번역 켜기/끄기(FR-16), 첫 실행 안내 창(FR-17, `src/welcome.py`), F7 다시 누르면 영역 해제(FR-9), 브라우저 탭·주소창 제외(FR-18, 창 주인 프로그램 이름으로 판단)
 - [ ] T2.10 첫 실행 준비: Ollama·모델이 없으면 설치·다운로드 (`src/setup_check.py`) — 검증: Ollama 없는 PC에서 첫 실행으로 번역까지
 - [x] T2.7 F10 문제 저장 (FR-13, `src/report.py`. 가짜 게임 창으로 확인) — 검증: F9 번역 후 F10을 누르면 `문서\게임번역기_문제저장\<시각>\`에 original.png, translated.png, result.json이 생김
 
