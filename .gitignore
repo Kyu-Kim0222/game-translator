@@ -4,3 +4,6 @@ __pycache__/
 tests/fixtures/minecraft/*.png
 demo_*.png
 tests/fixtures/balatro/*.png
+build/
+dist/
+*.spec

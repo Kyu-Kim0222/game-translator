@@ -11,12 +11,23 @@ Windows Steam 게임 화면의 영어 텍스트를 읽어(OCR), 게임 맥락을
 - 아직 안 된 것: 화면이 바뀌면 자동 번역, 설치 파일
 - 할 일 목록과 진행 상황: `docs/tasks.md`
 
+## 친구용: 내려받아서 쓰기
+
+[Releases](https://github.com/Kyu-Kim0222/game-translator/releases)에서 zip을 받아 풀고 `게임 번역기.exe`를 실행한다. 자세한 사용법은 zip 안의 `사용법.txt`.
+
+## 설치 파일 만들기 (개발자용)
+
+```
+python -m PyInstaller --noconfirm --windowed --name "게임 번역기" --add-data "profiles;profiles" --collect-data rapidocr --collect-binaries onnxruntime --exclude-module torch --exclude-module torchvision --exclude-module matplotlib --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtMultimedia --exclude-module tkinter --exclude-module cryptography run_translator.py
+```
+그 뒤 `dist/게임 번역기/_internal/cv2/opencv_videoio_ffmpeg*.dll`(동영상용, 안 씀)을 지우고 `사용법.txt`를 넣어 압축한다.
+
 ## 개발용으로 실행해 보기
 
 1. Python 3.11, [Ollama](https://ollama.com) 설치
 2. `pip install -r requirements.txt`
 3. `ollama pull exaone3.5:7.8b`
-4. `python -m src.app minecraft` 실행 → 게임(테두리 없는 창 모드)에서 F9 → 번역이 원문 위에 뜬다. 다시 F9 → 지운다
+4. `python -m src.app` 실행 (게임은 작업 표시줄 "번" 아이콘 메뉴에서 고른다) → 게임(테두리 없는 창 모드)에서 F9 → 번역이 원문 위에 뜬다. 다시 F9 → 지운다
    - 번역이 이상하면 번역이 떠 있을 때 F10 → `문서\게임번역기_문제저장\`에 화면과 결과가 저장된다. 이 폴더를 개발자에게 보내 주면 고친 버전을 배포한다
 5. 스크린샷 파일로 시험: `python tests/demo_pipeline.py <스크린샷.png> minecraft`
 
