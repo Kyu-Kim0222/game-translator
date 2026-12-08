@@ -1,0 +1,91 @@
+"""첫 실행 준비 (NFR-7): 번역 엔진(Ollama)과 번역 모델이 없으면 친구 대신 설치·다운로드한다.
+
+- Ollama가 꺼져 있으면 켠다.
+- Ollama가 없으면 "설치할까요?"라고 묻고, 예를 누르면 공식 설치 스크립트로 설치한다.
+- 번역 모델이 없으면 진행 막대를 보여 주며 내려받는다 (처음 한 번, 수 GB).
+"""
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog
+
+OLLAMA = "http://localhost:11434"
+OLLAMA_EXE = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Ollama" / "ollama.exe"
+HIDDEN = subprocess.CREATE_NO_WINDOW
+
+
+def _running():
+    try:
+        urllib.request.urlopen(OLLAMA + "/api/tags", timeout=2)
+        return True
+    except (urllib.error.URLError, OSError):
+        return False
+
+
+def _wait_running(seconds):
+    for _ in range(seconds):
+        if _running():
+            return True
+        time.sleep(1)
+    return False
+
+
+def _install_ollama():
+    # Ollama 공식 설치 명령 (https://ollama.com/download/windows). 설치 파일의 서명을 스스로 확인한다.
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                    "irm https://ollama.com/install.ps1 | iex"], creationflags=HIDDEN, check=False)
+
+
+def _has_model(model):
+    tags = json.loads(urllib.request.urlopen(OLLAMA + "/api/tags", timeout=5).read())
+    return any(m["name"] == model for m in tags["models"])
+
+
+def _pull_model(model):
+    dialog = QProgressDialog(f"번역 모델을 내려받는 중이에요 ({model}).\n처음 한 번만 필요해요.", "취소", 0, 100)
+    dialog.setWindowTitle("게임 번역기 준비")
+    dialog.setMinimumDuration(0)
+    req = urllib.request.Request(OLLAMA + "/api/pull", json.dumps({"model": model}).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req) as resp:
+        for raw in resp:
+            line = json.loads(raw)
+            if line.get("total"):
+                dialog.setValue(int(line.get("completed", 0) * 100 / line["total"]))
+            QApplication.processEvents()
+            if dialog.wasCanceled():
+                return False
+            if line.get("status") == "success":
+                break
+    dialog.close()
+    return True
+
+
+def ensure_ready(model):
+    """번역할 준비가 됐으면 True. 친구가 설치를 거절하면 False."""
+    if not _running():
+        if not OLLAMA_EXE.exists():
+            answer = QMessageBox.question(
+                None, "게임 번역기 준비",
+                "번역에 쓰는 무료 프로그램(Ollama)이 없어요.\n지금 설치할까요? (약 1GB, 몇 분 걸려요)")
+            if answer != QMessageBox.Yes:
+                return False
+            box = QMessageBox(QMessageBox.Information, "게임 번역기 준비", "Ollama를 설치하는 중이에요. 잠시만 기다려 주세요…")
+            box.setStandardButtons(QMessageBox.NoButton)
+            box.show()
+            QApplication.processEvents()
+            _install_ollama()
+            box.close()
+        if OLLAMA_EXE.exists() and not _running():
+            subprocess.Popen([str(OLLAMA_EXE), "serve"], creationflags=HIDDEN)
+        if not _wait_running(30):
+            QMessageBox.warning(None, "게임 번역기 준비", "Ollama를 켜지 못했어요. 컴퓨터를 다시 켠 뒤 다시 실행해 주세요.")
+            return False
+    if not _has_model(model):
+        return _pull_model(model)
+    return True

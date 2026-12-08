@@ -3,13 +3,17 @@
 - 항상 맨 위에 있고, 마우스 클릭은 그대로 게임으로 통과한다.
 - 게임 창과 완전히 따로 있는 창이라 게임 프로세스를 건드리지 않는다.
 - 원문 자리를 원래 배경색 상자로 가리고, 원문과 비슷한 글자색으로 한국어를 쓴다 (T1.6).
+- 화면 캡처에서 빠지도록 설정한다. 그래서 다음 번역·화면 변화 감지가 이 창을 게임 화면으로 착각하지 않는다.
 """
+import ctypes
+
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QWidget
 
 PAD = 4
 MIN_FONT = 11
+WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x0, 0x11  # Windows 10 2004 이상
 # 보통은 띄어쓰기에서 줄을 바꾸고, 한 단어가 상자보다 넓으면 글자 단위로 바꾼다 (한국어는 그래도 읽힌다)
 WORD, ANYWHERE = Qt.TextWordWrap, Qt.TextWrapAnywhere
 
@@ -22,6 +26,14 @@ class Overlay(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)  # 게임이 계속 키보드 입력을 받도록
         self.items = []  # [(box, 원문 한 줄 높이, 한국어, 배경색, 글자색)] box는 게임 창 기준 좌표
         self.status = ""
+
+    def showEvent(self, event):
+        self.set_capturable(False)
+        super().showEvent(event)
+
+    def set_capturable(self, yes):
+        """False면 화면 캡처에 이 창이 찍히지 않는다. 문제 저장(F10)할 때만 잠깐 True로 바꾼다."""
+        ctypes.windll.user32.SetWindowDisplayAffinity(int(self.winId()), WDA_NONE if yes else WDA_EXCLUDEFROMCAPTURE)
 
     def show_over(self, window_rect):
         l, t, r, b = window_rect

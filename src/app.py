@@ -1,37 +1,42 @@
-"""번역기 실행 파일: 단축키 → 게임 창 캡처 → 글자 읽기 → 번역 → 게임 위에 표시.
+"""게임 번역기 실행 파일: 게임 화면의 영어를 읽어 한국어 번역을 원문 위에 덮는다.
 
-실행: python -m src.app minecraft     (마지막 단어 = profiles/ 안의 게임 프로필. 빼면 general = 아무 게임)
-사용: 게임 화면에서 F9 → 번역이 원문 위에 뜬다. 다시 F9 → 번역을 지운다.
-      번역이 이상하면 번역이 떠 있는 상태에서 F10 → 문서\게임번역기_문제저장 폴더에 저장 (FR-13).
-      끝내려면 이 창(터미널)에서 Ctrl+C.
+실행: python -m src.app   (설치 파일에서는 "게임 번역기.exe")
+- 작업 표시줄 오른쪽 아래의 "번" 아이콘을 누르면 게임 고르기, 자동 번역 켜기/끄기, 끄기 메뉴가 나온다.
+- F9  : 지금 화면 번역 / 번역 지우기
+- F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
+- F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
+- 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
 """
 import ctypes
 import os
-import signal
 import sys
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ctypes import wintypes
 
 os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"  # 캡처 좌표(실제 픽셀)와 창 좌표를 같게 맞춘다
 
 from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QPainter, QPixmap  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon  # noqa: E402
 
+from src import settings as config  # noqa: E402
+from src import translator  # noqa: E402
+from src.cache import translate_cached  # noqa: E402
 from src.capture import capture_foreground  # noqa: E402
 from src.colors import box_colors  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
 from src.overlay import Overlay  # noqa: E402
 from src.paragraphs import group_paragraphs  # noqa: E402
-from src.report import save_report  # noqa: E402
+from src.report import FOLDER as REPORT_FOLDER, save_report  # noqa: E402
+from src.setup_check import ensure_ready  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
-from src.cache import translate_cached  # noqa: E402
-from src.translator import load_profile  # noqa: E402
+from src.watcher import Watcher  # noqa: E402
 
-VK_F9, VK_F10 = 0x78, 0x79
+VK_F8, VK_F9, VK_F10 = 0x77, 0x78, 0x79
 TRANSLATE, REPORT = 1, 2  # 단축키 번호
 WM_HOTKEY = 0x0312
+user32 = ctypes.windll.user32
 
 
 class Events(QObject):
@@ -43,7 +48,6 @@ class Events(QObject):
 
 def listen_hotkey(events):
     """F9, F10을 전역 단축키로 등록한다. 게임이 맨 앞에 있어도 눌림을 받는다."""
-    user32 = ctypes.windll.user32
     for key_id, vk, name in ((TRANSLATE, VK_F9, "F9"), (REPORT, VK_F10, "F10")):
         if not user32.RegisterHotKey(None, key_id, 0, vk):
             print(f"{name} 단축키를 등록하지 못했어요. 다른 프로그램이 쓰고 있을 수 있어요.")
@@ -73,48 +77,170 @@ def run_pipeline(events, profile):
     return {"image": image, "rect": rect, "profile": profile["game"], "results": results}
 
 
-def main():
-    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else "general")
-    app = QApplication(sys.argv)
-    signal.signal(signal.SIGINT, signal.SIG_DFL)  # 터미널에서 Ctrl+C로 끌 수 있게
-    overlay, events = Overlay(), Events()
-    busy = threading.Event()
-    last = {}  # 마지막 번역 기록 (문제 저장용)
+def tray_icon():
+    pix = QPixmap(64, 64)
+    pix.fill(QColor(0, 0, 0, 0))
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setBrush(QColor(52, 120, 246))
+    p.setPen(QColor(52, 120, 246))
+    p.drawRoundedRect(2, 2, 60, 60, 14, 14)
+    font = QFont("Malgun Gothic")
+    font.setPixelSize(40)
+    font.setBold(True)
+    p.setFont(font)
+    p.setPen(QColor(255, 255, 255))
+    p.drawText(pix.rect(), 0x84, "번")  # 0x84 = 가운데 정렬
+    p.end()
+    return QIcon(pix)
 
-    def on_report():
-        if not last or not overlay.isVisible():  # 번역이 떠 있을 때만 저장한다
-            print("먼저 F9로 번역한 다음, 번역이 떠 있을 때 F10을 누르세요.")
-            return
-        folder = save_report(last)
-        print("문제 저장:", folder)
-        overlay.set_status("문제 저장 완료! (문서 폴더)")
-        QTimer.singleShot(3000, lambda: overlay.set_status(""))
 
-    def on_hotkey(key_id):
-        if busy.is_set():
+class TranslatorApp:
+    def __init__(self, app):
+        self.app = app
+        self.settings = config.load()
+        translator.MODEL = config.model_name(self.settings)
+        self.profile = translator.load_profile(self.settings["profile"])
+        self.overlay, self.events = Overlay(), Events()
+        self.busy = threading.Event()
+        self.last = {}  # 마지막 번역 기록 (문제 저장용)
+        self.watcher = Watcher()
+        self.peeking = False
+
+        self.events.hotkey.connect(self.on_hotkey)
+        self.events.started.connect(self.overlay.show_over)
+        self.events.translated.connect(self.overlay.add)
+        self.events.status.connect(self.overlay.set_status)
+        threading.Thread(target=listen_hotkey, args=(self.events,), daemon=True).start()
+
+        self.watch_timer = QTimer()  # 자동 번역: 0.4초마다 화면 변화 확인
+        self.watch_timer.timeout.connect(self.on_watch)
+        self.peek_timer = QTimer()   # F8을 누르고 있는지 0.05초마다 확인
+        self.peek_timer.timeout.connect(self.on_peek)
+        self.peek_timer.start(50)
+        self.build_tray()
+        self.set_auto(self.settings["auto"])
+
+    # ---------- 작업 표시줄 아이콘 메뉴 ----------
+    def build_tray(self):
+        self.tray = QSystemTrayIcon(tray_icon())
+        self.tray.setToolTip("게임 번역기 (F9 번역, F8 원문 보기, F10 문제 저장)")
+        menu = QMenu()
+        games = menu.addMenu("게임 고르기")
+        group = QActionGroup(menu)
+        for path in sorted(translator.PROFILES.glob("*.json")):
+            name = path.stem
+            act = QAction(translator.load_profile(name)["game"], games, checkable=True,
+                          checked=(name == self.settings["profile"]))
+            act.triggered.connect(lambda _=False, n=name: self.set_profile(n))
+            group.addAction(act)
+            games.addAction(act)
+        self.auto_action = QAction("화면이 바뀌면 자동 번역", menu, checkable=True)
+        self.auto_action.triggered.connect(self.set_auto)
+        menu.addAction(self.auto_action)
+        sizes = menu.addMenu("번역 모델 크기")
+        size_group = QActionGroup(menu)
+        recommended = config.recommended_tier()
+        for tier, label in (("small", "작게 (빠름, 메모리 적게)"), ("medium", "보통"),
+                            ("large", "크게 (품질 최고, 메모리 많이)")):
+            text = label + (" ← 이 PC 추천" if tier == recommended else "")
+            act = QAction(text, sizes, checkable=True, checked=(tier == self.settings["tier"]))
+            act.triggered.connect(lambda _=False, t=tier: self.set_tier(t))
+            size_group.addAction(act)
+            sizes.addAction(act)
+        menu.addSeparator()
+        menu.addAction("문제 저장 폴더 열기", self.open_reports)
+        menu.addAction("끄기", self.app.quit)
+        self.tray.setContextMenu(menu)
+        self.tray.show()
+        self.tray.showMessage("게임 번역기", "준비 완료! 게임에서 F9를 누르면 번역해요.", QSystemTrayIcon.Information, 4000)
+
+    def set_profile(self, name):
+        self.settings["profile"] = name
+        config.save(self.settings)
+        self.profile = translator.load_profile(name)
+
+    def set_auto(self, on):
+        self.settings["auto"] = bool(on)
+        config.save(self.settings)
+        self.auto_action.setChecked(bool(on))
+        if on:
+            self.watch_timer.start(400)
+        else:
+            self.watch_timer.stop()
+
+    def set_tier(self, tier):
+        model = config.MODELS[tier]
+        if ensure_ready(model):  # 처음 고른 크기면 모델을 내려받는다
+            self.settings["tier"] = tier
+            config.save(self.settings)
+            translator.MODEL = model
+
+    def open_reports(self):
+        REPORT_FOLDER.mkdir(parents=True, exist_ok=True)
+        os.startfile(REPORT_FOLDER)
+
+    # ---------- 번역 ----------
+    def translate_now(self):
+        if self.busy.is_set():
             return
-        if key_id == REPORT:
-            on_report()
-            return
-        if overlay.isVisible():  # 번역이 떠 있으면 지운다
-            overlay.hide()
-            return
-        busy.set()
+        self.busy.set()
 
         def work():
             try:
-                time.sleep(0.1)  # 단축키를 누른 순간의 화면이 안정되도록 잠깐 기다린다
-                last.update(run_pipeline(events, profile))
+                self.last.update(run_pipeline(self.events, self.profile))
             finally:
-                busy.clear()
+                self.busy.clear()
         threading.Thread(target=work, daemon=True).start()
 
-    events.hotkey.connect(on_hotkey)
-    events.started.connect(overlay.show_over)
-    events.translated.connect(overlay.add)
-    events.status.connect(overlay.set_status)
-    threading.Thread(target=listen_hotkey, args=(events,), daemon=True).start()
-    print(f"번역기 준비 완료 ({profile['game']}). 게임 화면에서 F9 = 번역, F10 = 문제 저장. 끝내려면 Ctrl+C.")
+    def on_hotkey(self, key_id):
+        if key_id == REPORT:
+            self.on_report()
+        elif self.overlay.isVisible() and not self.busy.is_set():  # 번역이 떠 있으면 지운다
+            self.overlay.hide()
+        else:
+            self.watcher.mark_translated()
+            self.translate_now()
+
+    def on_watch(self):
+        if self.busy.is_set() or self.peeking:
+            return
+        state = self.watcher.tick()
+        if state == "changed":  # 화면이 바뀌기 시작하면 예전 번역은 자리가 안 맞으니 지운다
+            self.overlay.hide()
+        elif state == "settled":
+            self.translate_now()
+
+    def on_peek(self):
+        """F8을 누르고 있는 동안만 번역을 숨긴다."""
+        held = bool(user32.GetAsyncKeyState(VK_F8) & 0x8000)
+        if held and not self.peeking and self.overlay.isVisible():
+            self.peeking = True
+            self.overlay.setWindowOpacity(0.0)
+        elif not held and self.peeking:
+            self.peeking = False
+            self.overlay.setWindowOpacity(1.0)
+
+    def on_report(self):
+        if not self.last or not self.overlay.isVisible():  # 번역이 떠 있을 때만 저장한다
+            self.tray.showMessage("게임 번역기", "먼저 F9로 번역한 다음, 번역이 떠 있을 때 F10을 누르세요.")
+            return
+        self.overlay.set_capturable(True)  # 번역이 덮인 화면도 찍히도록 잠깐 허용
+        try:
+            folder = save_report(self.last)
+        finally:
+            self.overlay.set_capturable(False)
+        print("문제 저장:", folder)
+        self.overlay.set_status("문제 저장 완료! (문서 폴더)")
+        QTimer.singleShot(3000, lambda: self.overlay.set_status(""))
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)  # 창이 없어도 작업 표시줄 아이콘으로 계속 돈다
+    if not ensure_ready(config.model_name(config.load())):
+        return
+    TranslatorApp(app)
     sys.exit(app.exec())
 
 
