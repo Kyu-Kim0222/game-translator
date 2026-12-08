@@ -26,7 +26,10 @@
     "strength": "힘",
     "rewards": "보상",
     "tasks": "과제",
-    "end portal": "엔드 차원문"
+    "end portal": "엔드 차원문",
+    "iron ingot": "철 주괴",
+    "gold ingot": "금 주괴",
+    "diminishing returns": "효과 감소"
   },
   "examples": [
     {

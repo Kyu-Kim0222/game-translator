@@ -6,8 +6,12 @@ OCR은 화면에 보이는 줄마다 따로 돌려준다. 그대로 번역하면
   2. 왼쪽 끝이 맞거나(왼쪽 정렬), 가운데가 맞는다(가운데 정렬)
   3. 위 줄이 3단어 이상이거나, 아래 줄이 소문자로 시작한다 (문장이 이어진다는 뜻).
      짧은 제목·메뉴 항목 아래에 다른 글이 붙는 것을 막는다
-  4. 목록 기호(-, •, *)로 시작하지 않는다
+  4. 목록 기호(-, •, *)로 시작하지 않고, "이름: 값" 모양(툴팁 항목)도 아니다
+  5. (화면 이미지를 주면) 글자색이 비슷하다. 흰 제목 아래 회색 항목 목록은 다른 문단이다
 """
+from src.colors import box_colors
+
+SAME_COLOR = 60  # 글자색 차이가 이보다 작으면 같은 문단으로 볼 수 있다
 
 
 def _fits_under(last, line):
@@ -19,12 +23,18 @@ def _fits_under(last, line):
     centered = abs((l + r) - (pl + pr)) / 2 < 0.5 * h
     long_enough = sum(any(c.isalpha() for c in w) for w in last["text"].split()) >= 3
     continues = line["text"].lstrip()[:1].islower()
-    not_list_item = not line["text"].lstrip().startswith(("-", "•", "*", "—", "–"))
-    return close and (left_aligned or centered) and (long_enough or continues) and not_list_item
+    first_words = line["text"].split()[:3]
+    key_value = any(w.endswith(":") for w in first_words)  # 예: "Nutrients: Vegetable"
+    not_list_item = not line["text"].lstrip().startswith(("-", "•", "*", "—", "–")) and not key_value
+    same_color = "fg" not in line or sum((a - b) ** 2 for a, b in zip(line["fg"], last["fg"])) ** 0.5 < SAME_COLOR
+    return close and (left_aligned or centered) and (long_enough or continues) and not_list_item and same_color
 
 
-def group_paragraphs(lines):
-    """[{"text", "box"}, ...] 줄 목록 → 같은 모양의 문단 목록. 문단 box는 줄 box를 모두 감싼다."""
+def group_paragraphs(lines, image=None):
+    """[{"text", "box"}, ...] 줄 목록 → 같은 모양의 문단 목록. 문단 box는 줄 box를 모두 감싼다.
+    image(캡처 화면)를 주면 글자색이 다른 줄은 묶지 않는다."""
+    if image is not None:
+        lines = [{**x, "fg": box_colors(image, x["box"])[1]} for x in lines]
     paragraphs = []  # 각 문단: {"lines": [줄, ...]}
     for line in sorted(lines, key=lambda x: x["box"][1]):
         for p in paragraphs:

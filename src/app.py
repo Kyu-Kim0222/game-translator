@@ -54,7 +54,7 @@ def run_pipeline(events, profile):
     image, rect = capture_foreground()
     events.started.emit(rect)
     events.status.emit("글자 읽는 중…")
-    paragraphs = group_paragraphs(lines_to_translate(read_lines(image)))
+    paragraphs = group_paragraphs(lines_to_translate(read_lines(image)), image)
     # 문단 4개를 동시에 번역 요청한다. 그래픽카드가 한꺼번에 처리해서 한 개씩보다 약 3배 빠르다.
     with ThreadPoolExecutor(4) as pool:
         jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
