@@ -17,6 +17,7 @@ Windows Steam 게임 화면의 영어 텍스트를 읽어(OCR), 게임 맥락을
 2. `pip install -r requirements.txt`
 3. `ollama pull exaone3.5:7.8b`
 4. `python -m src.app minecraft` 실행 → 게임(테두리 없는 창 모드)에서 F9 → 번역이 원문 위에 뜬다. 다시 F9 → 지운다
+   - 번역이 이상하면 번역이 떠 있을 때 F10 → `문서\게임번역기_문제저장\`에 화면과 결과가 저장된다. 이 폴더를 개발자에게 보내 주면 고친 버전을 배포한다
 5. 스크린샷 파일로 시험: `python tests/demo_pipeline.py <스크린샷.png> minecraft`
 
 참고: `tests/fixtures/minecraft/`의 스크린샷은 다른 사람이 찍은 이미지라 저장소에 올리지 않았다 (정답 파일만 있음).
