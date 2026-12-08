@@ -19,11 +19,13 @@ from PySide6.QtCore import QObject, Signal  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from src.capture import capture_foreground  # noqa: E402
+from src.colors import box_colors  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
 from src.overlay import Overlay  # noqa: E402
 from src.paragraphs import group_paragraphs  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
-from src.translator import load_profile, translate  # noqa: E402
+from src.cache import translate_cached  # noqa: E402
+from src.translator import load_profile  # noqa: E402
 
 VK_F9 = 0x78
 WM_HOTKEY = 0x0312
@@ -32,7 +34,7 @@ WM_HOTKEY = 0x0312
 class Events(QObject):
     hotkey = Signal()
     started = Signal(tuple)          # 게임 창 좌표
-    translated = Signal(tuple, float, str)  # (원문 상자, 원문 한 줄 높이, 한국어)
+    translated = Signal(tuple, float, str, tuple, tuple)  # (원문 상자, 한 줄 높이, 한국어, 배경색, 글자색)
     status = Signal(str)
 
 
@@ -55,10 +57,10 @@ def run_pipeline(events, profile):
     paragraphs = group_paragraphs(lines_to_translate(read_lines(image)))
     # 문단 4개를 동시에 번역 요청한다. 그래픽카드가 한꺼번에 처리해서 한 개씩보다 약 3배 빠르다.
     with ThreadPoolExecutor(4) as pool:
-        jobs = {pool.submit(translate, p["text"], profile): p for p in paragraphs}
+        jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
         for i, job in enumerate(as_completed(jobs), 1):
             p = jobs[job]
-            events.translated.emit(p["box"], p["line_height"], job.result())
+            events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(image, p["box"]))
             events.status.emit(f"번역 중… {i}/{len(paragraphs)}" if i < len(paragraphs) else "")
     events.status.emit("")
 

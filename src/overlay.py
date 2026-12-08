@@ -2,8 +2,7 @@
 
 - 항상 맨 위에 있고, 마우스 클릭은 그대로 게임으로 통과한다.
 - 게임 창과 완전히 따로 있는 창이라 게임 프로세스를 건드리지 않는다.
-- 지금은 원문 위치에 어두운 상자를 그리고 그 안에 한국어를 쓴다.
-  배경색을 원문과 맞추는 것은 T1.6에서 한다.
+- 원문 자리를 원래 배경색 상자로 가리고, 원문과 비슷한 글자색으로 한국어를 쓴다 (T1.6).
 """
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
@@ -19,7 +18,7 @@ class Overlay(QWidget):
                          | Qt.WindowTransparentForInput)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)  # 게임이 계속 키보드 입력을 받도록
-        self.items = []  # [(box, 원문 한 줄 높이, 한국어)] box는 게임 창 기준 좌표
+        self.items = []  # [(box, 원문 한 줄 높이, 한국어, 배경색, 글자색)] box는 게임 창 기준 좌표
         self.status = ""
 
     def show_over(self, window_rect):
@@ -28,8 +27,8 @@ class Overlay(QWidget):
         self.items = []
         self.show()
 
-    def add(self, box, line_height, text):
-        self.items.append((box, line_height, text))
+    def add(self, box, line_height, text, bg, fg):
+        self.items.append((box, line_height, text, bg, fg))
         self.update()
 
     def set_status(self, text):
@@ -39,7 +38,7 @@ class Overlay(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        for (l, t, r, b), line_height, text in self.items:
+        for (l, t, r, b), line_height, text, bg, fg in self.items:
             # 원문 글자 크기에서 시작해, 원문 상자 안에 다 들어갈 때까지 글자를 줄인다
             width = max(r - l, 60)
             size = max(MIN_FONT, int(line_height * 0.75))
@@ -54,9 +53,9 @@ class Overlay(QWidget):
             rect = QRect(l - PAD, t - PAD, width + 2 * PAD, max(b - t, need.height()) + 2 * PAD)
             p.setFont(font)
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(20, 20, 25))  # 불투명: 원문이 비쳐 보이지 않게
-            p.drawRoundedRect(rect, 4, 4)
-            p.setPen(QColor(255, 255, 255))
+            p.setBrush(QColor(*bg))  # 원래 배경색, 불투명: 원문이 비쳐 보이지 않게
+            p.drawRect(rect)
+            p.setPen(QColor(*fg))
             p.drawText(rect.adjusted(PAD, PAD, -PAD, -PAD), Qt.TextWordWrap | Qt.AlignLeft | Qt.AlignTop, text)
         if self.status:
             font = QFont("Malgun Gothic")
