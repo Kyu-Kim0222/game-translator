@@ -1,0 +1,16 @@
+{
+  "image": "dialog_01.png",
+  "style": "dialog",
+  "lines": [
+    {
+      "text": "Merchant: Need anything? I have rare goods today.",
+      "lang": "en",
+      "box": [
+        16,
+        21,
+        558,
+        43
+      ]
+    }
+  ]
+}

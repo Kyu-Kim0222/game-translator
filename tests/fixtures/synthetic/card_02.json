@@ -1,0 +1,26 @@
+{
+  "image": "card_02.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "Defend",
+      "lang": "en",
+      "box": [
+        16,
+        20,
+        99,
+        40
+      ]
+    },
+    {
+      "text": "Gain 5 Block.",
+      "lang": "en",
+      "box": [
+        16,
+        52,
+        168,
+        77
+      ]
+    }
+  ]
+}

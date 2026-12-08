@@ -1,0 +1,36 @@
+{
+  "image": "mixed_02.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "타격",
+      "lang": "ko",
+      "box": [
+        16,
+        23,
+        68,
+        47
+      ]
+    },
+    {
+      "text": "Deal 9 damage.",
+      "lang": "en",
+      "box": [
+        16,
+        59,
+        192,
+        85
+      ]
+    },
+    {
+      "text": "120",
+      "lang": "num",
+      "box": [
+        16,
+        103,
+        58,
+        117
+      ]
+    }
+  ]
+}

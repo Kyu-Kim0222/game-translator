@@ -1,0 +1,202 @@
+{
+  "image": "guidebook_paragraphs.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 화면. 정답은 화면에 보이는 줄 그대로(오타 포함), 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "Paragraphs and titles",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Inside pages there can be text,",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "alongside other page elements.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "The primary way of adding text is",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "through paragraph elements 'p'.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "<p>Text</p>",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Text",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "There's many reasons to want",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "different colors and alignments.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "This can be accomplished with the",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "'color' and 'align' attributes.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "<p color=\"#606060\"",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "align=\"center\"> Centered Gray",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Text</p>",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Centered Gray Text",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "You can also customize the text",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "appearance, using the 'bold',",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "'italics', and 'underline' attributes.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "<p bold=\"true\"",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "italics=\"true\">Formatted text</p>",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Formatted text",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "7/16",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Sometimes, you need indented text,",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "or you want to change the",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "separation between successive",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "paragraphs, for this, you have",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "'indent' and 'space', respectively.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "<p indent=\"20\"",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "space=\"20\">Indented spaced",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "text</p>",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Indented spaced text",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Text after",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Finally, to avoid writing so many",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "formatting codes. Section titles",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "can be shortened with the 'title'",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "tag, which has different default",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "formattings.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "<title>Title Here</title>",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Title Here",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

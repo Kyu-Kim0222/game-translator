@@ -1,0 +1,27 @@
+{
+  "game": "Slay the Spire",
+  "genre": "덱빌딩 로그라이크 카드 게임",
+  "style": "카드 효과 설명은 공식 한국어판처럼 간결하게 (예: 피해를 6 줍니다). 용어집 단어는 반드시 그대로 쓴다.",
+  "glossary": {
+    "Strike": "타격",
+    "Defend": "수비",
+    "Bash": "강타",
+    "Block": "방어도",
+    "damage": "피해",
+    "Vulnerable": "취약",
+    "Weak": "약화",
+    "Exhaust": "소멸",
+    "Energy": "에너지",
+    "HP": "체력"
+  },
+  "examples": [
+    {
+      "en": "Ethereal. Exhaust. Gain 3 Energy.",
+      "ko": "휘발성. 소멸. 에너지를 3 얻습니다."
+    },
+    {
+      "en": "Deal 7 damage. Draw 1 card.",
+      "ko": "피해를 7 줍니다. 카드를 1장 뽑습니다."
+    }
+  ]
+}

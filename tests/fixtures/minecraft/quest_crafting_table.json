@@ -1,0 +1,87 @@
+{
+  "image": "quest_crafting_table.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 화면. 정답은 화면에 보이는 줄 그대로(오타 포함), 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "Crafting table",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Time to make a crafting table",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "with the pebbles you just",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "obtained.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Pebbles -> cobble stone ->",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Stone crafting table",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Item Reward",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "1 Loot Chest",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Retrieval Task",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Consume: No",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Stone Crafting Table",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "StoneBlockUtilities",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "EMC: 4",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Claim",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Detect/Submit",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Back",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

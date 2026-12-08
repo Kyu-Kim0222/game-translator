@@ -1,0 +1,36 @@
+{
+  "image": "card_05.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "Shrug It Off",
+      "lang": "en",
+      "box": [
+        16,
+        20,
+        154,
+        46
+      ]
+    },
+    {
+      "text": "Gain 8 Block.",
+      "lang": "en",
+      "box": [
+        16,
+        58,
+        170,
+        78
+      ]
+    },
+    {
+      "text": "Draw 1 card.",
+      "lang": "en",
+      "box": [
+        16,
+        90,
+        159,
+        110
+      ]
+    }
+  ]
+}

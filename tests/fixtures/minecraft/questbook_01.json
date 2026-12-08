@@ -1,0 +1,137 @@
+{
+  "image": "questbook_01.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 모드팩 퀘스트북 화면 (FTB Quests 형태). 정답은 왼쪽 목록만, 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "NEO ADVENTURE",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "==> START <==",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "TECH JOURNEY",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Novice",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Master",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Futuristic",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "SCHOOL OF MAGIC",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Novice",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Master",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Ancient Blacksmith",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Familiars",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "COZY LIFE",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Building Essentials",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Culinary Arts",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "ENCYCLOPEDIA",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Music Records",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Boss Guide",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Armory",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Relics",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Backpaks",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- All the hats",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- End Portal",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Fish",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "- Meats",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "ADVENTURER STORY",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "The Hero's Journey",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

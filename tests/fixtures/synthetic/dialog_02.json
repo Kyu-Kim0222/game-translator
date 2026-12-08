@@ -1,0 +1,16 @@
+{
+  "image": "dialog_02.png",
+  "style": "dialog",
+  "lines": [
+    {
+      "text": "Captain: Hold this position until reinforcements arrive.",
+      "lang": "en",
+      "box": [
+        16,
+        21,
+        578,
+        43
+      ]
+    }
+  ]
+}

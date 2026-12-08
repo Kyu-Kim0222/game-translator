@@ -1,0 +1,36 @@
+{
+  "image": "tooltip_03.png",
+  "style": "tooltip",
+  "lines": [
+    {
+      "text": "Guide Book",
+      "lang": "en",
+      "box": [
+        48,
+        51,
+        228,
+        75
+      ]
+    },
+    {
+      "text": "Right-click to open the guide.",
+      "lang": "en",
+      "box": [
+        48,
+        102,
+        588,
+        132
+      ]
+    },
+    {
+      "text": "Chapter 1: Basics",
+      "lang": "en",
+      "box": [
+        48,
+        159,
+        354,
+        189
+      ]
+    }
+  ]
+}

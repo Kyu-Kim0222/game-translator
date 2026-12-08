@@ -1,0 +1,36 @@
+{
+  "image": "card_03.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "Bash",
+      "lang": "en",
+      "box": [
+        16,
+        20,
+        72,
+        40
+      ]
+    },
+    {
+      "text": "Deal 8 damage.",
+      "lang": "en",
+      "box": [
+        16,
+        52,
+        193,
+        78
+      ]
+    },
+    {
+      "text": "Apply 2 Vulnerable.",
+      "lang": "en",
+      "box": [
+        15,
+        90,
+        243,
+        116
+      ]
+    }
+  ]
+}

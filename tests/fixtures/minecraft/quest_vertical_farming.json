@@ -1,0 +1,42 @@
+{
+  "image": "quest_vertical_farming.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 화면. 정답은 화면에 보이는 줄 그대로(오타 포함), 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "Vertical Farming",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Tasks",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Rewards",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Plant 8x Hop Seeds beneath a block to",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "begin growing.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Hops grow downward! Plant them on the",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "underside of any solid block.",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

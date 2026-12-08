@@ -1,0 +1,36 @@
+{
+  "image": "tooltip_02.png",
+  "style": "tooltip",
+  "lines": [
+    {
+      "text": "Quest: Getting Started",
+      "lang": "en",
+      "box": [
+        48,
+        51,
+        444,
+        81
+      ]
+    },
+    {
+      "text": "Craft a wooden pickaxe.",
+      "lang": "en",
+      "box": [
+        48,
+        108,
+        462,
+        138
+      ]
+    },
+    {
+      "text": "Reward: 5 XP",
+      "lang": "en",
+      "box": [
+        48,
+        165,
+        264,
+        189
+      ]
+    }
+  ]
+}

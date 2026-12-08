@@ -1,0 +1,77 @@
+{
+  "image": "guidebook_battlecry.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 화면. 정답은 화면에 보이는 줄 그대로(오타 포함), 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "Welcome to Battlecry!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "This is mainly a quest-free modpack",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "where you do what you want!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Magic? Go on!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Tinkering? Sure thing!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Hunting & Looting? Go ahead!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Building? Find a safe place first!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "This book will act as a small helper",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "to guide you trough the number of",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "mods avaliable currently.",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Careful, you only get this",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "book once, there is no way to craft",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "it back!",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Page 1",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

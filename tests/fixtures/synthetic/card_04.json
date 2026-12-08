@@ -1,0 +1,36 @@
+{
+  "image": "card_04.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "Iron Wave",
+      "lang": "en",
+      "box": [
+        16,
+        22,
+        136,
+        40
+      ]
+    },
+    {
+      "text": "Gain 5 Block.",
+      "lang": "en",
+      "box": [
+        16,
+        52,
+        168,
+        77
+      ]
+    },
+    {
+      "text": "Deal 5 damage.",
+      "lang": "en",
+      "box": [
+        16,
+        89,
+        191,
+        115
+      ]
+    }
+  ]
+}

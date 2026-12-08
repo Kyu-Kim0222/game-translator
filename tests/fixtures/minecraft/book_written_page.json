@@ -1,0 +1,82 @@
+{
+  "image": "book_written_page.png",
+  "style": "real",
+  "source": "Kyu가 인터넷에서 찾은 마인크래프트 화면. 정답은 화면에 보이는 줄 그대로(오타 포함), 위치(box)는 없음",
+  "lines": [
+    {
+      "text": "Page 3 of 4",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "I love you so much",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "that i remember your",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "entire routine of",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "going to mine for",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "thirty minutes and",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "coming back with all",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "the ores you",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "collected, i wished i",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "could help you mine,",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "you haven't been",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "lucky with mining these",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "days...",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Sign",
+      "lang": "en",
+      "box": null
+    },
+    {
+      "text": "Done",
+      "lang": "en",
+      "box": null
+    }
+  ]
+}

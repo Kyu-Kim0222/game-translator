@@ -1,0 +1,26 @@
+{
+  "image": "card_01.png",
+  "style": "card",
+  "lines": [
+    {
+      "text": "Strike",
+      "lang": "en",
+      "box": [
+        16,
+        20,
+        86,
+        40
+      ]
+    },
+    {
+      "text": "Deal 6 damage.",
+      "lang": "en",
+      "box": [
+        16,
+        52,
+        192,
+        78
+      ]
+    }
+  ]
+}

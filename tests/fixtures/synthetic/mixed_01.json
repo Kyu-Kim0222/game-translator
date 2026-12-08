@@ -1,0 +1,26 @@
+{
+  "image": "mixed_01.png",
+  "style": "dialog",
+  "lines": [
+    {
+      "text": "상인: 오늘은 특별한 물건이 있어.",
+      "lang": "ko",
+      "box": [
+        16,
+        22,
+        370,
+        45
+      ]
+    },
+    {
+      "text": "Buy 3 potions for 50 gold.",
+      "lang": "en",
+      "box": [
+        16,
+        58,
+        286,
+        80
+      ]
+    }
+  ]
+}

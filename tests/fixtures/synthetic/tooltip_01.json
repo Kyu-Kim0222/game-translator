@@ -1,0 +1,26 @@
+{
+  "image": "tooltip_01.png",
+  "style": "tooltip",
+  "lines": [
+    {
+      "text": "Copper Ingot",
+      "lang": "en",
+      "box": [
+        48,
+        51,
+        264,
+        81
+      ]
+    },
+    {
+      "text": "Used to craft basic machines.",
+      "lang": "en",
+      "box": [
+        48,
+        108,
+        570,
+        132
+      ]
+    }
+  ]
+}

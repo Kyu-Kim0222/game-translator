@@ -1,0 +1,49 @@
+{
+  "game": "Minecraft 모드팩",
+  "genre": "샌드박스 생존·제작 게임 (퀘스트북, 가이드북, 아이템 툴팁)",
+  "style": "아이템·블록 이름은 마인크래프트 한국어판 용어를 따른다. 퀘스트·가이드 설명은 친근한 해요체. 편지·대사는 원문 분위기에 맞춘다.",
+  "glossary": {
+    "chest": "상자",
+    "crafting table": "제작대",
+    "block": "블록",
+    "pickaxe": "곡괭이",
+    "cobblestone": "조약돌",
+    "cobble stone": "조약돌",
+    "ore": "광석",
+    "ingot": "주괴",
+    "furnace": "화로",
+    "hop": "홉",
+    "seeds": "씨앗",
+    "mining": "채굴",
+    "modpack": "모드팩",
+    "quest": "퀘스트",
+    "loot chest": "전리품 상자",
+    "inventory": "인벤토리",
+    "relics": "유물",
+    "familiars": "사역마",
+    "EMC": "EMC",
+    "sanity": "정신력",
+    "strength": "힘",
+    "rewards": "보상",
+    "tasks": "과제",
+    "end portal": "엔드 차원문"
+  },
+  "examples": [
+    {
+      "en": "Done",
+      "ko": "완료"
+    },
+    {
+      "en": "Claim",
+      "ko": "보상 받기"
+    },
+    {
+      "en": "Mining, Made Easy",
+      "ko": "쉬워진 채굴"
+    },
+    {
+      "en": "Plant the seeds on grass.",
+      "ko": "잔디 위에 씨앗을 심으세요."
+    }
+  ]
+}
