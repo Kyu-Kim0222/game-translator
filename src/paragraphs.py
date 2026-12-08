@@ -4,7 +4,8 @@ OCR은 화면에 보이는 줄마다 따로 돌려준다. 그대로 번역하면
 아래 조건을 모두 만족하면 "같은 문단의 다음 줄"로 본다.
   1. 바로 위 줄과 세로 간격이 좁다 (줄 높이의 절반 미만)
   2. 왼쪽 끝이 맞거나(왼쪽 정렬), 가운데가 맞는다(가운데 정렬)
-  3. 위 줄이 3단어 이상이다 (짧은 제목·메뉴 항목 아래에 다른 글이 붙는 것을 막는다)
+  3. 위 줄이 3단어 이상이거나, 아래 줄이 소문자로 시작한다 (문장이 이어진다는 뜻).
+     짧은 제목·메뉴 항목 아래에 다른 글이 붙는 것을 막는다
   4. 목록 기호(-, •, *)로 시작하지 않는다
 """
 
@@ -17,8 +18,9 @@ def _fits_under(last, line):
     left_aligned = abs(l - pl) < 0.5 * h
     centered = abs((l + r) - (pl + pr)) / 2 < 0.5 * h
     long_enough = sum(any(c.isalpha() for c in w) for w in last["text"].split()) >= 3
+    continues = line["text"].lstrip()[:1].islower()
     not_list_item = not line["text"].lstrip().startswith(("-", "•", "*", "—", "–"))
-    return close and (left_aligned or centered) and long_enough and not_list_item
+    return close and (left_aligned or centered) and (long_enough or continues) and not_list_item
 
 
 def group_paragraphs(lines):

@@ -3,3 +3,4 @@ __pycache__/
 # 인터넷에서 찾은 다른 사람의 게임 스크린샷은 공개 저장소에 올리지 않는다 (저작권). 정답 파일(.json)만 올린다.
 tests/fixtures/minecraft/*.png
 demo_*.png
+tests/fixtures/balatro/*.png
