@@ -2,24 +2,34 @@
 
 캐시 열쇠 = (모델, 번역 지시문, 게임 프로필 전체, 원문).
 용어집이나 프로필을 고치면 열쇠가 바뀌어서 예전 번역을 쓰지 않는다.
+FR-15: 모드팩에서 미리 번역한 문장(pre 표)은 "정리한 모양"(modpack.normalize)으로 찾는다.
 저장 위치: %LOCALAPPDATA%\\game-translator\\cache.sqlite (게임 폴더에는 아무것도 쓰지 않는다)
 """
 import hashlib
 import json
 import os
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 from src import translator
+from src.modpack import normalize
 
 DB = Path(os.environ["LOCALAPPDATA"]) / "game-translator" / "cache.sqlite"
 
 
+@contextmanager
 def _connect():
+    """캐시 파일을 열고, 끝나면 저장한 뒤 닫는다."""
     DB.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB)
-    con.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, ko TEXT)")
-    return con
+    con = sqlite3.connect(DB, timeout=30)
+    try:
+        con.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, ko TEXT)")
+        con.execute("CREATE TABLE IF NOT EXISTS pre (norm TEXT PRIMARY KEY, en TEXT, ko TEXT)")
+        yield con
+        con.commit()
+    finally:
+        con.close()
 
 
 def _key(text, profile):
@@ -31,9 +41,22 @@ def translate_cached(text: str, profile: dict | None = None) -> str:
     key = _key(text, profile)
     with _connect() as con:
         row = con.execute("SELECT ko FROM cache WHERE key = ?", (key,)).fetchone()
+        if not row:  # 모드팩에서 미리 번역해 둔 문장인지 본다
+            row = con.execute("SELECT ko FROM pre WHERE norm = ?", (normalize(text),)).fetchone()
     if row:
         return row[0]
     ko = translator.translate(text, profile)
     with _connect() as con:
         con.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, ko))
     return ko
+
+
+def pretranslated_norms():
+    """이미 미리 번역한 문장들 (이어서 할 때 건너뛰려고)."""
+    with _connect() as con:
+        return {row[0] for row in con.execute("SELECT norm FROM pre")}
+
+
+def save_pretranslation(en: str, ko: str):
+    with _connect() as con:
+        con.execute("INSERT OR REPLACE INTO pre VALUES (?, ?, ?)", (normalize(en), en, ko))

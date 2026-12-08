@@ -8,6 +8,7 @@
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
 - F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
 - 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
+- 메뉴 "모드팩 미리 번역하기": 마인크래프트 모드팩의 영어 문장을 미리 번역해 둔다 (FR-15, 모드 파일은 읽기만)
 """
 import ctypes
 import os
@@ -16,21 +17,24 @@ import threading
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ctypes import wintypes
+from pathlib import Path
 
 os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"  # 캡처 좌표(실제 픽셀)와 창 좌표를 같게 맞춘다
 
 from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
 from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QPainter, QPixmap  # noqa: E402
-from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon  # noqa: E402
+from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon  # noqa: E402
 
 from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
 from src.capture import capture_foreground  # noqa: E402
 from src.colors import as_array, box_colors  # noqa: E402
+from src.modpack import default_folder  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
 from src.overlay import Overlay  # noqa: E402
 from src.paragraphs import group_paragraphs  # noqa: E402
+from src.pretranslate import pretranslate  # noqa: E402
 from src.region_picker import RegionPicker  # noqa: E402
 from src.report import FOLDER as REPORT_FOLDER, save_report  # noqa: E402
 from src.setup_check import ensure_ready, start_ollama  # noqa: E402
@@ -48,6 +52,8 @@ class Events(QObject):
     started = Signal(tuple)          # 게임 창 좌표
     translated = Signal(tuple, float, str, tuple, tuple)  # (원문 상자, 한 줄 높이, 한국어, 배경색, 글자색)
     status = Signal(str)
+    pre_progress = Signal(int, int)  # 모드팩 미리 번역: (끝낸 수, 전체 수)
+    pre_done = Signal(str)
 
 
 def listen_hotkey(events):
@@ -118,11 +124,14 @@ class TranslatorApp:
         self.last = {}  # 마지막 번역 기록 (문제 저장용)
         self.watcher = Watcher()
         self.peeking = False
+        self.pre_stop = None  # 모드팩 미리 번역 중이면 멈춤 스위치(threading.Event)
 
         self.events.hotkey.connect(self.on_hotkey)
         self.events.started.connect(self.on_started)
         self.events.translated.connect(self.overlay.add)
         self.events.status.connect(self.overlay.set_status)
+        self.events.pre_progress.connect(self.on_pre_progress)
+        self.events.pre_done.connect(self.on_pre_done)
         threading.Thread(target=listen_hotkey, args=(self.events,), daemon=True).start()
 
         self.watch_timer = QTimer()  # 자동 번역: 0.4초마다 화면 변화 확인
@@ -164,6 +173,7 @@ class TranslatorApp:
             size_group.addAction(act)
             sizes.addAction(act)
         menu.addSeparator()
+        self.pre_action = menu.addAction("모드팩 미리 번역하기…", self.toggle_pretranslate)
         menu.addAction("문제 저장 폴더 열기", self.open_reports)
         menu.addAction("끄기", self.app.quit)
         self.tray.setContextMenu(menu)
@@ -204,6 +214,43 @@ class TranslatorApp:
             self.settings["tier"] = tier
             config.save(self.settings)
             translator.MODEL = model
+
+    # ---------- 모드팩 미리 번역 (FR-15) ----------
+    def toggle_pretranslate(self):
+        if self.pre_stop is not None:  # 진행 중이면 멈춘다 (다음에 이어서 할 수 있다)
+            self.pre_stop.set()
+            return
+        folder = QFileDialog.getExistingDirectory(None, "모드팩 폴더 고르기 (안에 mods 폴더가 있는 곳)",
+                                                  str(default_folder()))
+        if not folder:
+            return
+        folder = Path(folder)
+        if not (folder / "mods").is_dir():
+            QMessageBox.warning(None, "게임 번역기", "이 폴더에는 mods 폴더가 없어요.\n모드팩 폴더(안에 mods가 있는 곳)를 골라 주세요.")
+            return
+        self.pre_stop = threading.Event()
+        profile = translator.load_profile("minecraft")
+        self.tray.showMessage("게임 번역기", "모드팩 미리 번역을 시작했어요. 메뉴에서 진행 상황을 볼 수 있어요.")
+
+        def work():
+            try:
+                done, total = pretranslate(folder, profile, self.events.pre_progress.emit, self.pre_stop)
+                stopped = self.pre_stop.is_set()
+                self.events.pre_done.emit("미리 번역을 멈췄어요. 다음에 누르면 이어서 해요." if stopped
+                                          else f"모드팩 미리 번역 끝! 문장 {total:,}개 준비 완료")
+            except urllib.error.URLError:
+                self.events.pre_done.emit("번역 엔진(Ollama)이 꺼져 있어서 멈췄어요. 다시 누르면 이어서 해요.")
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_pre_progress(self, done, total):
+        self.pre_action.setText(f"미리 번역 중 {done:,}/{total:,} (누르면 멈추기)")
+        self.tray.setToolTip(f"게임 번역기 - 모드팩 미리 번역 {done:,}/{total:,}")
+
+    def on_pre_done(self, message):
+        self.pre_stop = None
+        self.pre_action.setText("모드팩 미리 번역하기…")
+        self.tray.setToolTip("게임 번역기 (F9 번역, F8 원문 보기, F10 문제 저장)")
+        self.tray.showMessage("게임 번역기", message)
 
     def open_reports(self):
         REPORT_FOLDER.mkdir(parents=True, exist_ok=True)
