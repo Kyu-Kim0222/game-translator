@@ -27,7 +27,7 @@ from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
 from src.capture import capture_foreground  # noqa: E402
-from src.colors import box_colors  # noqa: E402
+from src.colors import as_array, box_colors  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
 from src.overlay import Overlay  # noqa: E402
 from src.paragraphs import group_paragraphs  # noqa: E402
@@ -69,6 +69,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
     events.started.emit(rect)
     events.status.emit("글자 읽는 중…")
     paragraphs = group_paragraphs(lines_to_translate(read_lines(image)), image)
+    pixels = as_array(image)
     # 문단 4개를 동시에 번역 요청한다. 그래픽카드가 한꺼번에 처리해서 한 개씩보다 약 3배 빠르다.
     with ThreadPoolExecutor(4) as pool:
         jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
@@ -79,7 +80,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
             p = jobs[job]
             results.append((p, job.result()))
             if job.result():  # 번역이 실패(빈 문자열)하면 원문을 가리지 않고 그대로 둔다
-                events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(image, p["box"]))
+                events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(pixels, p["box"]))
             events.status.emit(f"번역 중… {i}/{len(paragraphs)}" if i < len(paragraphs) else "")
     events.status.emit("")
     return {"image": image, "rect": rect, "profile": profile["game"], "results": results}

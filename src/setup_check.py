@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
-OLLAMA = "http://localhost:11434"
+OLLAMA = "http://127.0.0.1:11434"
 OLLAMA_EXE = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Ollama" / "ollama.exe"
 HIDDEN = subprocess.CREATE_NO_WINDOW
 

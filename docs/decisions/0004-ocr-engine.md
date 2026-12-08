@@ -19,6 +19,9 @@ Windows OCR은 픽셀 글꼴의 A, R을 "fi"로 자주 읽었다 ("fincient" = A
 ## 결정
 RapidOCR(PaddleOCR 모델을 ONNX로 돌리는 무료·오프라인 라이브러리)을 쓰고, 글자 방향 판별(`use_cls`)은 끈다.
 
+## 추가 (2026-12-08): 그래픽카드로 실행
+`onnxruntime-directml`(DirectML)로 바꿔 그래픽카드에서 돌린다. 마인크래프트 화면 12장 평균 1.04초 → 0.24초, 정확도는 그대로(18/20). DirectML이 없는 PC에서는 자동으로 CPU로 돈다.
+
 ## 결과
 - 친구 PC에 영어 OCR 팩을 설치할 필요가 없어져 NFR-7(쉬운 설치)에 맞는다.
 - 대신 느리다(약 1.1초, CPU). 3초 목표 안이지만 여유가 적다 → T3.1에서 GPU(DirectML) 사용 등으로 줄인다.

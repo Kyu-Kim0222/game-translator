@@ -18,6 +18,7 @@ from rapidocr import RapidOCR
 # 끄면 더 빠르고, 마인크래프트 화면에서 오히려 더 정확했다 (92% → 99%).
 # 단어별 위치(word_box)도 받아서, 줄 끝에 붙은 아이콘을 글자로 착각한 부분을 잘라낸다.
 _engine = RapidOCR(params={"Global.use_cls": False, "Global.log_level": "error",
+                           "EngineConfig.onnxruntime.use_dml": True,
                            "Global.return_word_box": True})
 
 

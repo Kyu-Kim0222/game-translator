@@ -9,7 +9,7 @@ import re
 import urllib.request
 from pathlib import Path
 
-OLLAMA = "http://localhost:11434/api/generate"
+OLLAMA = "http://127.0.0.1:11434/api/generate"
 MODEL = "exaone3.5:7.8b"
 PROFILES = Path(__file__).parent.parent / "profiles"
 PROMPT = """너는 게임 번역가다. 아래 영어 게임 문장을 한국어로 번역해라.

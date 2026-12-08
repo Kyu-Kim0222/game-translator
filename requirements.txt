@@ -1,6 +1,6 @@
 pillow
 numpy
 rapidocr
-onnxruntime
+onnxruntime-directml
 mss
 PySide6

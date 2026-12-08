@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
-OLLAMA = "http://localhost:11434/api/generate"
+OLLAMA = "http://127.0.0.1:11434/api/generate"
 PROMPT = """너는 게임 번역가다. 아래 영어 게임 문장을 한국어로 번역해라.
 {game}
 - 게임하는 사람이 바로 이해되는 자연스러운 한국어 (직역보다 의역)

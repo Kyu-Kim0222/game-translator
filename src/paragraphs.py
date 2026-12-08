@@ -9,7 +9,7 @@ OCR은 화면에 보이는 줄마다 따로 돌려준다. 그대로 번역하면
   4. 목록 기호(-, •, *)로 시작하지 않고, "이름: 값" 모양(툴팁 항목)도 아니다
   5. (화면 이미지를 주면) 글자색이 비슷하다. 흰 제목 아래 회색 항목 목록은 다른 문단이다
 """
-from src.colors import box_colors
+from src.colors import as_array, box_colors
 
 SAME_COLOR = 60  # 글자색 차이가 이보다 작으면 같은 문단으로 볼 수 있다
 
@@ -34,7 +34,8 @@ def group_paragraphs(lines, image=None):
     """[{"text", "box"}, ...] 줄 목록 → 같은 모양의 문단 목록. 문단 box는 줄 box를 모두 감싼다.
     image(캡처 화면)를 주면 글자색이 다른 줄은 묶지 않는다."""
     if image is not None:
-        lines = [{**x, "fg": box_colors(image, x["box"])[1]} for x in lines]
+        pixels = as_array(image)
+        lines = [{**x, "fg": box_colors(pixels, x["box"])[1]} for x in lines]
     paragraphs = []  # 각 문단: {"lines": [줄, ...]}
     for line in sorted(lines, key=lambda x: x["box"][1]):
         for p in paragraphs:
