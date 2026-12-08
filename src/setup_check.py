@@ -41,6 +41,15 @@ def _install_ollama():
                     "irm https://ollama.com/install.ps1 | iex"], creationflags=HIDDEN, check=False)
 
 
+def start_ollama():
+    """꺼져 있는 Ollama를 화면 없이 켠다. 켜지면 True. (게임 중 Ollama가 꺼졌을 때도 쓴다)"""
+    if _running():
+        return True
+    if OLLAMA_EXE.exists():
+        subprocess.Popen([str(OLLAMA_EXE), "serve"], creationflags=HIDDEN)
+    return _wait_running(30)
+
+
 def _has_model(model):
     tags = json.loads(urllib.request.urlopen(OLLAMA + "/api/tags", timeout=5).read())
     return any(m["name"] == model for m in tags["models"])
@@ -81,9 +90,7 @@ def ensure_ready(model):
             QApplication.processEvents()
             _install_ollama()
             box.close()
-        if OLLAMA_EXE.exists() and not _running():
-            subprocess.Popen([str(OLLAMA_EXE), "serve"], creationflags=HIDDEN)
-        if not _wait_running(30):
+        if not start_ollama():
             QMessageBox.warning(None, "게임 번역기 준비", "Ollama를 켜지 못했어요. 컴퓨터를 다시 켠 뒤 다시 실행해 주세요.")
             return False
     if not _has_model(model):

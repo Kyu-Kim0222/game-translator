@@ -25,9 +25,9 @@ def foreground_window_rect():
     return rect.left, rect.top, rect.right, rect.bottom
 
 
-def capture_foreground():
-    """맨 앞 창을 캡처해 (이미지, 창의 화면 좌표)를 돌려준다."""
-    l, t, r, b = foreground_window_rect()
+def capture_foreground(region=None):
+    """맨 앞 창(또는 사용자가 정한 영역 region)을 캡처해 (이미지, 화면 좌표)를 돌려준다."""
+    l, t, r, b = region or foreground_window_rect()
     with mss.MSS() as sct:
         shot = sct.grab({"left": l, "top": t, "width": r - l, "height": b - t})
     return Image.frombytes("RGB", shot.size, shot.rgb), (l, t, r, b)

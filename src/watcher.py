@@ -30,7 +30,7 @@ def _diff(a, b):
 
 
 class Watcher:
-    """tick()을 0.4초마다 부른다. "changed"(바뀌기 시작) / "settled"(멈춤, 번역할 때) / None 을 돌려준다."""
+    """tick()을 0.4초마다 부른다. region을 주면 그 영역만 본다. "changed"(바뀌기 시작) / "settled"(멈춤, 번역할 때) / None 을 돌려준다."""
 
     def __init__(self):
         self.prev = None
@@ -38,8 +38,8 @@ class Watcher:
         self.still_count = 0
         self.last_translated = None
 
-    def tick(self):
-        thumb = _thumb(foreground_window_rect())
+    def tick(self, region=None):
+        thumb = _thumb(region or foreground_window_rect())
         d = _diff(thumb, self.prev)
         self.prev = thumb
         if d > CHANGED:
@@ -57,6 +57,6 @@ class Watcher:
                     return "settled"
         return None
 
-    def mark_translated(self):
+    def mark_translated(self, region=None):
         """수동(F9) 번역을 했을 때, 지금 화면을 '번역한 화면'으로 기억한다."""
-        self.last_translated = _thumb(foreground_window_rect())
+        self.last_translated = _thumb(region or foreground_window_rect())

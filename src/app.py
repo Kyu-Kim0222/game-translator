@@ -3,6 +3,8 @@
 실행: python -m src.app   (설치 파일에서는 "게임 번역기.exe")
 - 작업 표시줄 오른쪽 아래의 "번" 아이콘을 누르면 게임 고르기, 자동 번역 켜기/끄기, 끄기 메뉴가 나온다.
 - F9  : 지금 화면 번역 / 번역 지우기
+- Esc : 번역 중이면 멈추고, 떠 있는 번역을 지운다
+- F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
 - F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
 - 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
@@ -11,6 +13,7 @@ import ctypes
 import os
 import sys
 import threading
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ctypes import wintypes
 
@@ -28,13 +31,14 @@ from src.colors import box_colors  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
 from src.overlay import Overlay  # noqa: E402
 from src.paragraphs import group_paragraphs  # noqa: E402
+from src.region_picker import RegionPicker  # noqa: E402
 from src.report import FOLDER as REPORT_FOLDER, save_report  # noqa: E402
-from src.setup_check import ensure_ready  # noqa: E402
+from src.setup_check import ensure_ready, start_ollama  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
 from src.watcher import Watcher  # noqa: E402
 
-VK_F8, VK_F9, VK_F10 = 0x77, 0x78, 0x79
-TRANSLATE, REPORT = 1, 2  # 단축키 번호
+VK_ESCAPE, VK_F7, VK_F8, VK_F9, VK_F10 = 0x1B, 0x76, 0x77, 0x78, 0x79
+TRANSLATE, REPORT, PICK = 1, 2, 3  # 단축키 번호
 WM_HOTKEY = 0x0312
 user32 = ctypes.windll.user32
 
@@ -47,8 +51,9 @@ class Events(QObject):
 
 
 def listen_hotkey(events):
-    """F9, F10을 전역 단축키로 등록한다. 게임이 맨 앞에 있어도 눌림을 받는다."""
-    for key_id, vk, name in ((TRANSLATE, VK_F9, "F9"), (REPORT, VK_F10, "F10")):
+    """F7, F9, F10을 전역 단축키로 등록한다. 게임이 맨 앞에 있어도 눌림을 받는다.
+    Esc는 게임도 써야 하므로 등록하지 않고, 번역 중일 때만 눌렸는지 살핀다 (on_peek)."""
+    for key_id, vk, name in ((TRANSLATE, VK_F9, "F9"), (REPORT, VK_F10, "F10"), (PICK, VK_F7, "F7")):
         if not user32.RegisterHotKey(None, key_id, 0, vk):
             print(f"{name} 단축키를 등록하지 못했어요. 다른 프로그램이 쓰고 있을 수 있어요.")
     msg = wintypes.MSG()
@@ -57,9 +62,9 @@ def listen_hotkey(events):
             events.hotkey.emit(msg.wParam)
 
 
-def run_pipeline(events, profile):
-    """번역하고, 문제 저장(F10)에 쓸 기록을 돌려준다."""
-    image, rect = capture_foreground()
+def run_pipeline(events, profile, region=None, cancel=None):
+    """번역하고, 문제 저장(F10)에 쓸 기록을 돌려준다. cancel이 켜지면(Esc) 남은 번역을 그만둔다."""
+    image, rect = capture_foreground(region)
     results = []
     events.started.emit(rect)
     events.status.emit("글자 읽는 중…")
@@ -68,6 +73,9 @@ def run_pipeline(events, profile):
     with ThreadPoolExecutor(4) as pool:
         jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
         for i, job in enumerate(as_completed(jobs), 1):
+            if cancel is not None and cancel.is_set():
+                pool.shutdown(wait=False, cancel_futures=True)
+                break
             p = jobs[job]
             results.append((p, job.result()))
             if job.result():  # 번역이 실패(빈 문자열)하면 원문을 가리지 않고 그대로 둔다
@@ -103,12 +111,15 @@ class TranslatorApp:
         self.profile = translator.load_profile(self.settings["profile"])
         self.overlay, self.events = Overlay(), Events()
         self.busy = threading.Event()
+        self.cancel = threading.Event()  # Esc로 번역 중단
+        self.picker = RegionPicker()
+        self.picker.picked.connect(self.set_region)
         self.last = {}  # 마지막 번역 기록 (문제 저장용)
         self.watcher = Watcher()
         self.peeking = False
 
         self.events.hotkey.connect(self.on_hotkey)
-        self.events.started.connect(self.overlay.show_over)
+        self.events.started.connect(self.on_started)
         self.events.translated.connect(self.overlay.add)
         self.events.status.connect(self.overlay.set_status)
         threading.Thread(target=listen_hotkey, args=(self.events,), daemon=True).start()
@@ -138,6 +149,9 @@ class TranslatorApp:
         self.auto_action = QAction("화면이 바뀌면 자동 번역", menu, checkable=True)
         self.auto_action.triggered.connect(self.set_auto)
         menu.addAction(self.auto_action)
+        menu.addAction("번역할 영역 고르기 (F7)", self.picker.open)
+        self.clear_region_action = menu.addAction("영역 지우기 (창 전체 번역)", lambda: self.set_region(None))
+        self.clear_region_action.setEnabled(bool(self.settings["region"]))
         sizes = menu.addMenu("번역 모델 크기")
         size_group = QActionGroup(menu)
         recommended = config.recommended_tier()
@@ -169,6 +183,20 @@ class TranslatorApp:
         else:
             self.watch_timer.stop()
 
+    def set_region(self, region):
+        self.settings["region"] = list(region) if region else None
+        config.save(self.settings)
+        self.clear_region_action.setEnabled(bool(region))
+        self.overlay.hide()
+        self.watcher = Watcher()  # 보는 곳이 바뀌었으니 화면 기억을 새로 시작한다
+        if region:
+            self.tray.showMessage("게임 번역기", "이제 고른 영역 안만 번역해요. 영역 지우기는 \"번\" 아이콘 메뉴에서.")
+            self.watcher.mark_translated(self.region())
+            self.translate_now()
+
+    def region(self):
+        return tuple(self.settings["region"]) if self.settings["region"] else None
+
     def set_tier(self, tier):
         model = config.MODELS[tier]
         if ensure_ready(model):  # 처음 고른 크기면 모델을 내려받는다
@@ -185,34 +213,52 @@ class TranslatorApp:
         if self.busy.is_set():
             return
         self.busy.set()
+        self.cancel.clear()
 
         def work():
+            retry = False
             try:
-                self.last.update(run_pipeline(self.events, self.profile))
+                self.last.update(run_pipeline(self.events, self.profile, self.region(), self.cancel))
+            except urllib.error.URLError:  # 번역 엔진(Ollama)이 꺼져 있다 → 다시 켜고 한 번 더 번역한다
+                self.events.status.emit("번역 엔진을 다시 켜는 중…")
+                retry = start_ollama()
+                self.events.status.emit("" if retry else "번역 엔진(Ollama)을 켜지 못했어요")
             finally:
                 self.busy.clear()
+            if retry:
+                self.translate_now()
         threading.Thread(target=work, daemon=True).start()
+
+    def on_started(self, rect):
+        if not self.cancel.is_set():  # Esc로 이미 멈췄으면 번역 창을 다시 띄우지 않는다
+            self.overlay.show_over(rect)
 
     def on_hotkey(self, key_id):
         if key_id == REPORT:
             self.on_report()
+        elif key_id == PICK:
+            self.overlay.hide()
+            self.picker.open()
         elif self.overlay.isVisible() and not self.busy.is_set():  # 번역이 떠 있으면 지운다
             self.overlay.hide()
         else:
-            self.watcher.mark_translated()
+            self.watcher.mark_translated(self.region())
             self.translate_now()
 
     def on_watch(self):
         if self.busy.is_set() or self.peeking:
             return
-        state = self.watcher.tick()
+        state = self.watcher.tick(self.region())
         if state == "changed":  # 화면이 바뀌기 시작하면 예전 번역은 자리가 안 맞으니 지운다
             self.overlay.hide()
         elif state == "settled":
             self.translate_now()
 
     def on_peek(self):
-        """F8을 누르고 있는 동안만 번역을 숨긴다."""
+        """F8을 누르고 있는 동안만 번역을 숨긴다. Esc를 누르면 번역을 멈추고 지운다."""
+        if user32.GetAsyncKeyState(VK_ESCAPE) & 0x8000 and (self.busy.is_set() or self.overlay.isVisible()):
+            self.cancel.set()
+            self.overlay.hide()
         held = bool(user32.GetAsyncKeyState(VK_F8) & 0x8000)
         if held and not self.peeking and self.overlay.isVisible():
             self.peeking = True
