@@ -54,7 +54,7 @@ user32 = ctypes.windll.user32
 class Events(QObject):
     hotkey = Signal(int)  # 눌린 단축키 번호 (TRANSLATE 또는 REPORT)
     started = Signal(tuple)          # 게임 창 좌표
-    translated = Signal(tuple, float, str, tuple, tuple)  # (원문 상자, 한 줄 높이, 한국어, 배경색, 글자색)
+    translated = Signal(tuple, float, str, tuple, tuple, bool)  # (원문 상자, 한 줄 높이, 한국어, 배경색, 글자색, 가운데 정렬)
     status = Signal(str)
     pre_progress = Signal(int, int)  # 모드팩 미리 번역: (끝낸 수, 전체 수)
     pre_done = Signal(str)
@@ -94,7 +94,8 @@ def run_pipeline(events, profile, region=None, cancel=None):
             p = jobs[job]
             results.append((p, job.result()))
             if job.result():  # 번역이 실패(빈 문자열)하면 원문을 가리지 않고 그대로 둔다
-                events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(pixels, p["box"]))
+                events.translated.emit(p["box"], p["line_height"], job.result(), *box_colors(pixels, p["box"]),
+                                       p["centered"])
             events.status.emit(f"번역 중… {i}/{len(paragraphs)}" if i < len(paragraphs) else "")
     events.status.emit("")
     return {"image": image, "rect": rect, "profile": profile["game"], "results": results}
@@ -351,14 +352,18 @@ class TranslatorApp:
         if not self.last or not self.overlay.isVisible():  # 번역이 떠 있을 때만 저장한다
             self.tray.showMessage("게임 번역기", "먼저 F9로 번역한 다음, 번역이 떠 있을 때 F10을 누르세요.")
             return
-        self.overlay.set_capturable(True)  # 번역이 덮인 화면도 찍히도록 잠깐 허용
-        try:
-            folder = save_report(self.last)
-        finally:
-            self.overlay.set_capturable(False)
-        print("문제 저장:", folder)
-        self.overlay.set_status("문제 저장 완료! (문서 폴더)")
-        QTimer.singleShot(3000, lambda: self.overlay.set_status(""))
+        # 번역이 덮인 화면도 찍히도록 잠깐 허용한다. 화면에 반영되려면 잠깐 기다려야 해서 0.3초 뒤에 찍는다.
+        self.overlay.set_capturable(True)
+
+        def save():
+            try:
+                folder = save_report(self.last)
+            finally:
+                self.overlay.set_capturable(False)
+            print("문제 저장:", folder)
+            self.overlay.set_status("문제 저장 완료! (문서 폴더)")
+            QTimer.singleShot(3000, lambda: self.overlay.set_status(""))
+        QTimer.singleShot(300, save)
 
 
 def main():

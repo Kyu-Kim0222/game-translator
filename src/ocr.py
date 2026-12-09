@@ -26,7 +26,8 @@ def _is_icon(word, score):
     """아이콘·그림을 글자로 잘못 읽은 조각: 확신이 낮은 1~2글자짜리 특수문자 (예: 주괴 그림 → 'è').
     'XP'처럼 평범한 영어·숫자, 목록 앞의 '–' 같은 문장부호는 아이콘으로 보지 않는다."""
     w = word.strip()
-    looks_like_text = w.isascii() or all(unicodedata.category(c).startswith("P") for c in w)  # 영어·숫자·문장부호(–)
+    looks_like_text = (any(c.isascii() and c.isalnum() for c in w)  # 영어·숫자가 하나라도 있으면 글자 (예: OCR이 "be"를 "bé"로 읽음)
+                       or all(unicodedata.category(c).startswith("P") for c in w))  # 목록 앞 '–' 같은 문장부호
     return score < 0.85 and len(w) <= 2 and not looks_like_text
 
 

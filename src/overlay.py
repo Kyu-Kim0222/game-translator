@@ -41,8 +41,8 @@ class Overlay(QWidget):
         self.items = []
         self.show()
 
-    def add(self, box, line_height, text, bg, fg):
-        self.items.append((box, line_height, text, bg, fg))
+    def add(self, box, line_height, text, bg, fg, centered=False):
+        self.items.append((box, line_height, text, bg, fg, centered))
         self.update()
 
     def set_status(self, text):
@@ -53,10 +53,11 @@ class Overlay(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         layouts = []
-        for (l, t, r, b), line_height, text, bg, fg in self.items:
+        for (l, t, r, b), line_height, text, bg, fg, centered in self.items:
             # 원문 글자 크기에서 시작해, 원문 상자 안에 (높이도 폭도) 다 들어갈 때까지 글자를 줄인다
             width = max(r - l, 60)
-            size = max(MIN_FONT, int(line_height * 0.75))
+            # 한글은 영어 소문자보다 키가 커서, 원문 줄 높이의 60%로 시작해야 크기가 비슷해 보인다
+            size = max(MIN_FONT, int(line_height * 0.6))
             font = QFont("Malgun Gothic")
             while True:
                 font.setPixelSize(size)
@@ -69,8 +70,12 @@ class Overlay(QWidget):
                     break
                 size -= 1
             # 최소 크기로도 안 들어가면 상자를 아래로 늘린다
-            rect = QRect(l - PAD, t - PAD, width + 2 * PAD, max(b - t, need.height()) + 2 * PAD)
-            layouts.append((rect, font, wrap, text, bg, fg))
+            # 기울어진(이탤릭) 글자는 OCR 상자 밖으로 조금 삐져나와서, 글자 높이에 비례해 조금 더 넓게 덮는다
+            pad = max(PAD, int(line_height * 0.12))
+            rect = QRect(l - pad, t - PAD, width + 2 * pad, max(b - t, need.height()) + 2 * PAD)
+            # 한 줄짜리는 세로 가운데, 원문이 가운데 정렬이면 가로도 가운데
+            align = (Qt.AlignHCenter if centered else Qt.AlignLeft) | (Qt.AlignVCenter if need.height() < b - t else Qt.AlignTop)
+            layouts.append((rect, font, wrap | align, text, bg, fg))
         # 배경 상자를 모두 먼저 칠하고 글자는 나중에 쓴다.
         # 그래야 옆 문단의 상자가 이미 쓴 글자의 위아래를 덮어 잘라 먹지 않는다.
         p.setPen(Qt.NoPen)
@@ -80,7 +85,7 @@ class Overlay(QWidget):
         for rect, font, wrap, text, _, fg in layouts:
             p.setFont(font)
             p.setPen(QColor(*fg))
-            p.drawText(rect.adjusted(PAD, PAD, -PAD, -PAD), wrap | Qt.AlignLeft | Qt.AlignTop, text)
+            p.drawText(rect.adjusted(PAD, PAD, -PAD, -PAD), wrap, text)
         if self.status:
             font = QFont("Malgun Gothic")
             font.setPixelSize(16)

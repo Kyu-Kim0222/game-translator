@@ -30,6 +30,16 @@ def _fits_under(last, line):
     return close and (left_aligned or centered) and (long_enough or continues) and not_list_item and same_color
 
 
+def _is_centered(boxes):
+    """여러 줄의 가운데는 맞는데 왼쪽 끝은 들쭉날쭉하면 가운데 정렬 글이다."""
+    if len(boxes) < 2:
+        return False
+    h = sum(b[3] - b[1] for b in boxes) / len(boxes)
+    centers = [(b[0] + b[2]) / 2 for b in boxes]
+    lefts = [b[0] for b in boxes]
+    return max(centers) - min(centers) < 0.5 * h and max(lefts) - min(lefts) >= 0.5 * h
+
+
 def group_paragraphs(lines, image=None):
     """[{"text", "box"}, ...] 줄 목록 → 같은 모양의 문단 목록. 문단 box는 줄 box를 모두 감싼다.
     image(캡처 화면)를 주면 글자색이 다른 줄은 묶지 않는다."""
@@ -53,5 +63,14 @@ def group_paragraphs(lines, image=None):
             "box": (min(b[0] for b in boxes), min(b[1] for b in boxes),
                     max(b[2] for b in boxes), max(b[3] for b in boxes)),
             "line_height": sum(b[3] - b[1] for b in boxes) / len(boxes),  # 화면에 그릴 글자 크기의 기준
+            "centered": _is_centered(boxes),  # 원문이 가운데 정렬이면 번역도 가운데에 쓴다
         })
+    # 버튼·제목처럼 혼자 있는 짧은 한 줄은 가운데에 쓴다.
+    # 단, 왼쪽 끝이 같은 다른 줄이 있으면(툴팁·목록처럼 왼쪽 정렬) 그대로 왼쪽에 쓴다.
+    for p in result:
+        l, t, r, b = p["box"]
+        h = b - t
+        alone = not any(abs(q["box"][0] - l) < 0.5 * h for q in result if q is not p)
+        if len(p["text"].split()) <= 3 and p["line_height"] >= h * 0.8 and alone:
+            p["centered"] = True
     return result
