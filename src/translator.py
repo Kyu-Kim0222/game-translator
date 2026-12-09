@@ -17,7 +17,7 @@ PROMPT = """너는 게임 번역가다. 아래 영어 게임 문장을 한국어
 - 원문은 화면 글자 인식(OCR)으로 읽은 것이라 오타가 있을 수 있다 (예: Flant → Plant, 5TART → START). 문맥으로 바로잡아 번역한다.
 - 짧은 제목·메뉴·버튼은 짧은 명사로 번역한다. 원문에 없는 내용을 지어내지 않는다.
 - 모드팩·모드 이름 같은 고유명사와 코드·태그(<p>, color="..." 등)는 번역하지 않고 그대로 둔다.
-- 숫자는 그대로 둔다
+- 숫자와 자리표시(%s, %d, {{0}} 같은 것)는 그대로 둔다
 - 번역문 한 줄만 출력한다. 설명·예시·질문은 쓰지 않는다.
 
 영어: {text}
@@ -60,15 +60,23 @@ def _ask(prompt):
     return first.removeprefix("한국어:").strip()
 
 
-def translate(text: str, profile: dict | None = None) -> str:
+def translate(text: str, profile: dict | None = None, context=()) -> str:
+    """context: 앞 문장들 (FR-5). "영어 → 한국어" 모양이면 앞 번역의 말투를 이어 간다. 참고로만 쓰고 번역하지 않는다."""
     used = _used_terms(profile, text)
     lines = _profile_lines(profile, used)
+    if context:
+        lines += ("- 참고용 앞 문장 (번역하지 말 것. 같은 화자면 반말/존댓말과 호칭을 앞 번역과 똑같이 맞춘다): "
+                  + " / ".join(context) + "\n")
     result = _ask(PROMPT.format(profile=lines, text=text))
-    # 모델이 용어집 단어를 빼먹으면, 빠진 단어를 콕 집어 알려 주고 한 번만 다시 번역한다
-    missing = [ko for ko in used.values() if ko not in result]
+    # 모델이 용어집 단어를 빼먹으면, 원문의 그 단어 바로 뒤에 번역어를 붙여 보여 주고 한 번만 다시 번역한다
+    # (예: "Exhaust(소멸). Whenever…"). 작은 모델도 바로 옆에 있는 번역어는 잘 따른다.
+    missing = {en: ko for en, ko in used.items() if ko not in result}
     if missing:
-        lines += f"- 주의: 번역문에 다음 단어를 반드시 그대로 넣는다: {', '.join(missing)}\n"
-        result = _ask(PROMPT.format(profile=lines, text=text))
+        hinted = text
+        for en, ko in missing.items():
+            hinted = re.sub(rf"\b({re.escape(en)})", rf"\1({ko})", hinted, count=1, flags=re.IGNORECASE)
+        lines += f"- 주의: 번역문에 다음 단어를 반드시 그대로 넣는다: {', '.join(missing.values())}\n"
+        result = _ask(PROMPT.format(profile=lines, text=hinted))
     # 번역이 원문보다 훨씬 길면 번역이 아니라 모델의 설명·헛소리다 (예: "Rogue" → "만약 특정 아이템이라면…").
     # 이런 결과는 화면에 띄우지 않도록 빈 문자열로 돌려준다.
     if len(result) > max(3 * len(text), len(text) + 30):

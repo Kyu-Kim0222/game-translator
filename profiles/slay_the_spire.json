@@ -1,5 +1,8 @@
 {
   "game": "Slay the Spire",
+  "windows": [
+    "Slay the Spire"
+  ],
   "genre": "덱빌딩 로그라이크 카드 게임",
   "style": "카드 효과 설명은 공식 한국어판처럼 간결하게 (예: 피해를 6 줍니다). 용어집 단어는 반드시 그대로 쓴다.",
   "glossary": {

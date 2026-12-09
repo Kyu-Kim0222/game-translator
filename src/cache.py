@@ -37,7 +37,8 @@ def _key(text, profile):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def translate_cached(text: str, profile: dict | None = None) -> str:
+def translate_cached(text: str, profile: dict | None = None, context=()) -> str:
+    """같은 원문은 저장해 둔 번역을 쓴다. context(주변 문장)는 처음 번역할 때만 참고하고 열쇠에는 넣지 않는다."""
     key = _key(text, profile)
     with _connect() as con:
         row = con.execute("SELECT ko FROM cache WHERE key = ?", (key,)).fetchone()
@@ -45,7 +46,7 @@ def translate_cached(text: str, profile: dict | None = None) -> str:
             row = con.execute("SELECT ko FROM pre WHERE norm = ?", (normalize(text),)).fetchone()
     if row:
         return row[0]
-    ko = translator.translate(text, profile)
+    ko = translator.translate(text, profile, context)
     with _connect() as con:
         con.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, ko))
     return ko

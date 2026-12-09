@@ -25,6 +25,14 @@ def foreground_window_rect():
     return rect.left, rect.top, rect.right, rect.bottom
 
 
+def foreground_title():
+    """맨 앞 창의 제목 (게임 자동 인식에 쓴다. 예: "Minecraft* 1.20.1")."""
+    hwnd = user32.GetForegroundWindow()
+    buf = ctypes.create_unicode_buffer(512)
+    user32.GetWindowTextW(hwnd, buf, 512)
+    return buf.value
+
+
 BROWSERS = {"chrome.exe", "whale.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"}
 BROWSER_TOP = 120  # 100% 화면 배율에서 탭 줄 + 주소창 + 북마크 줄 높이(픽셀). 배율에 맞춰 늘린다
 

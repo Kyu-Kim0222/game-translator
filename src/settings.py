@@ -38,7 +38,8 @@ def recommended_tier():
 
 
 DEFAULTS = {
-    "profile": "general",  # profiles/ 안의 게임 프로필 이름
+    "profile": "auto",     # profiles/ 안의 게임 프로필 이름. "auto"면 앞에 있는 창 제목을 보고 고른다
+    "start_mode": "manual",  # 켜는 방식 (FR-11): manual / boot / steam
     "auto": True,          # 화면이 바뀌면 자동 번역 (FR-1, 사용자 확정: 기본으로 켬)
     "region": None,        # 번역할 영역 [왼쪽, 위, 오른쪽, 아래]. 없으면 맨 앞 창 전체 (FR-9)
     "enabled": True,       # 번역 켜기/끄기 (FR-16)

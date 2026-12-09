@@ -7,6 +7,8 @@
 - F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다. 한 번 더 누르면 영역 해제
 - F6 또는 "번" 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
 - 인터넷 브라우저 창에서는 위쪽 탭·주소창을 번역하지 않는다 (FR-18)
+- 게임 고르기 "자동": 앞에 있는 창 제목을 보고 프로필을 고른다 (예: 제목에 Minecraft → 마인크래프트)
+- 시작 방식 (FR-11): 직접 / 컴퓨터 켤 때 자동 / Steam 켤 때 같이
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
 - F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
 - 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
@@ -16,6 +18,7 @@ import ctypes
 import os
 import sys
 import threading
+from collections import deque
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ctypes import wintypes
@@ -31,7 +34,8 @@ from src import icons  # noqa: E402
 from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
-from src.capture import browser_top_margin, capture_foreground  # noqa: E402
+from src import startup  # noqa: E402
+from src.capture import browser_top_margin, capture_foreground, foreground_title  # noqa: E402
 from src.colors import as_array, box_colors  # noqa: E402
 from src.modpack import default_folder  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
@@ -72,6 +76,21 @@ def listen_hotkey(events):
             events.hotkey.emit(msg.wParam)
 
 
+RECENT = deque(maxlen=3)  # 바로 앞 화면들에서 번역한 "영어 → 한국어" (대화가 화면마다 한 줄씩 나올 때 말투를 잇는다)
+
+
+def _context(paragraph, paragraphs, limit=400):
+    """FR-5: 이 문단의 번역에 참고할 앞 문장 — 앞 화면의 번역 결과 + 같은 화면의 바로 앞 문단 2개."""
+    i = paragraphs.index(paragraph)
+    near = [p["text"] for p in paragraphs[max(0, i - 2):i]]
+    result, size = [], 0
+    for text in list(RECENT) + near:
+        if text != paragraph["text"] and size + len(text) <= limit:
+            result.append(text)
+            size += len(text)
+    return tuple(result)
+
+
 def run_pipeline(events, profile, region=None, cancel=None):
     """번역하고, 문제 저장(F10)에 쓸 기록을 돌려준다. cancel이 켜지면(Esc) 남은 번역을 그만둔다."""
     image, rect = capture_foreground(region)
@@ -86,7 +105,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
     pixels = as_array(image)
     # 문단 4개를 동시에 번역 요청한다. 그래픽카드가 한꺼번에 처리해서 한 개씩보다 약 3배 빠르다.
     with ThreadPoolExecutor(4) as pool:
-        jobs = {pool.submit(translate_cached, p["text"], profile): p for p in paragraphs}
+        jobs = {pool.submit(translate_cached, p["text"], profile, _context(p, paragraphs)): p for p in paragraphs}
         for i, job in enumerate(as_completed(jobs), 1):
             if cancel is not None and cancel.is_set():
                 pool.shutdown(wait=False, cancel_futures=True)
@@ -98,6 +117,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
                                        p["centered"])
             events.status.emit(f"번역 중… {i}/{len(paragraphs)}" if i < len(paragraphs) else "")
     events.status.emit("")
+    RECENT.extend(f"{p['text']} → {ko}" for p, ko in results[-2:] if ko and len(p["text"].split()) >= 3)
     return {"image": image, "rect": rect, "profile": profile["game"], "results": results}
 
 
@@ -110,7 +130,7 @@ class TranslatorApp:
         self.app = app
         self.settings = config.load()
         translator.MODEL = config.model_name(self.settings)
-        self.profile = translator.load_profile(self.settings["profile"])
+        self.profiles = {p.stem: translator.load_profile(p.stem) for p in sorted(translator.PROFILES.glob("*.json"))}
         self.overlay, self.events = Overlay(), Events()
         self.busy = threading.Event()
         self.cancel = threading.Event()  # Esc로 번역 중단
@@ -134,7 +154,10 @@ class TranslatorApp:
         self.peek_timer = QTimer()   # F8을 누르고 있는지 0.05초마다 확인
         self.peek_timer.timeout.connect(self.on_peek)
         self.peek_timer.start(50)
+        self.steam_timer = QTimer()  # 시작 방식 "Steam 켤 때 같이"
+        self.steam_timer.timeout.connect(self.check_steam)
         self.build_tray()
+        self.start_steam_watch()
         self.set_auto(self.settings["auto"])
         self.tray.setIcon(tray_icon(self.settings["enabled"]))
         if not self.settings["welcomed"]:  # 처음 실행이면 사용법 안내 (FR-17)
@@ -153,10 +176,9 @@ class TranslatorApp:
         menu.addSeparator()
         games = menu.addMenu("게임 고르기")
         group = QActionGroup(menu)
-        for path in sorted(translator.PROFILES.glob("*.json")):
-            name = path.stem
-            act = QAction(translator.load_profile(name)["game"], games, checkable=True,
-                          checked=(name == self.settings["profile"]))
+        choices = [("auto", "자동 (앞에 있는 창을 보고 고르기)")] + [(n, p["game"]) for n, p in self.profiles.items()]
+        for name, label in choices:
+            act = QAction(label, games, checkable=True, checked=(name == self.settings["profile"]))
             act.triggered.connect(lambda _=False, n=name: self.set_profile(n))
             group.addAction(act)
             games.addAction(act)
@@ -176,6 +198,14 @@ class TranslatorApp:
             act.triggered.connect(lambda _=False, t=tier: self.set_tier(t))
             size_group.addAction(act)
             sizes.addAction(act)
+        starts = menu.addMenu("시작 방식")
+        start_group = QActionGroup(menu)
+        for mode, label in startup.MODES.items():
+            act = QAction(label, starts, checkable=True, checked=(mode == self.settings["start_mode"]))
+            act.triggered.connect(lambda _=False, m=mode: self.set_start_mode(m))
+            start_group.addAction(act)
+            starts.addAction(act)
+        starts.setEnabled(startup.can_register())  # 개발용 python 실행에서는 등록하지 않는다
         menu.addSeparator()
         self.pre_action = menu.addAction("모드팩 미리 번역하기…", self.toggle_pretranslate)
         menu.addAction("문제 저장 폴더 열기", self.open_reports)
@@ -191,7 +221,39 @@ class TranslatorApp:
     def set_profile(self, name):
         self.settings["profile"] = name
         config.save(self.settings)
-        self.profile = translator.load_profile(name)
+
+    def active_profile(self):
+        """지금 번역에 쓸 게임 프로필. "자동"이면 앞에 있는 창 제목에 프로필의 단서(windows)가 있는지 본다."""
+        if self.settings["profile"] != "auto":
+            return self.profiles[self.settings["profile"]]
+        title = foreground_title().lower()
+        for profile in self.profiles.values():
+            if any(word.lower() in title for word in profile.get("windows", [])):
+                return profile
+        return self.profiles["general"]
+
+    def set_start_mode(self, mode):
+        self.settings["start_mode"] = mode
+        config.save(self.settings)
+        startup.apply(mode)
+        self.start_steam_watch()
+        self.tray.showMessage("게임 번역기", f"시작 방식: {startup.MODES[mode]}")
+
+    def start_steam_watch(self):
+        """Steam 켤 때 같이: 5초마다 Steam이 켜져 있는지 보고, 켜지면 번역 켜기 / 꺼지면 끄기."""
+        self.steam_seen = None
+        if self.settings["start_mode"] == "steam":
+            self.steam_timer.start(5000)
+            self.check_steam()
+        else:
+            self.steam_timer.stop()
+
+    def check_steam(self):
+        running = startup.is_running("steam.exe")
+        if running != self.steam_seen:
+            self.steam_seen = running
+            if running != self.settings["enabled"]:
+                self.set_enabled(running)
 
     def set_enabled(self, on):
         """번역 켜기/끄기 (FR-16). 끄면 자동 번역도 멈추고, 단축키도 무시하고, 떠 있는 번역도 지운다."""
@@ -295,7 +357,7 @@ class TranslatorApp:
         def work():
             retry = False
             try:
-                self.last.update(run_pipeline(self.events, self.profile, self.region(), self.cancel))
+                self.last.update(run_pipeline(self.events, self.active_profile(), self.region(), self.cancel))
             except urllib.error.URLError:  # 번역 엔진(Ollama)이 꺼져 있다 → 다시 켜고 한 번 더 번역한다
                 self.events.status.emit("번역 엔진을 다시 켜는 중…")
                 retry = start_ollama()
