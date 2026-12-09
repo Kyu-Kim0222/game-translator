@@ -159,6 +159,8 @@ class TranslatorApp:
         self.steam_timer = QTimer()  # 시작 방식 "Steam 켤 때 같이"
         self.steam_timer.timeout.connect(self.check_steam)
         self.build_tray()
+        if startup.can_register():  # 새 버전을 다른 폴더에 풀어도 시작 프로그램이 새 exe를 가리키게
+            startup.apply(self.settings["start_mode"])
         self.start_steam_watch()
         self.set_auto(self.settings["auto"])
         self.tray.setIcon(tray_icon(self.settings["enabled"]))
