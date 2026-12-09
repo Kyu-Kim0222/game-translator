@@ -2,58 +2,63 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>게임 번역기 — 제품 요구사항과 기능 명세</title>
+<title>뭐라노? — 제품 요구사항과 기능 명세</title>
 <style>
 @page { size: A4 landscape; margin: 0; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Malgun Gothic', sans-serif; color: #22252E; background: #fff; }
-.page { width: 297mm; height: 210mm; padding: 14mm 18mm 12mm; position: relative; page-break-after: always; overflow: hidden; }
+:root { --ink: #2A1113; --cream: #FFF8F0; --lav: #E9DBFF; --purple: #B98CF5; --deep: #7A4FD6; --yellow: #FFD966; }
+body { margin: 0; font-family: 'Malgun Gothic', sans-serif; color: var(--ink); background: #fff; }
+.page { width: 297mm; height: 210mm; padding: 14mm 18mm 12mm; position: relative; page-break-after: always; overflow: hidden; background: #FBF7FF; }
 .page:last-child { page-break-after: auto; }
-.foot { position: absolute; bottom: 7mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: #9AA0AE; }
-.part { font-size: 10pt; font-weight: 700; color: #4F7BFF; letter-spacing: .5px; margin-bottom: 2mm; }
-h1 { font-size: 21pt; margin: 0 0 4mm; }
-h2 { font-size: 15pt; margin: 0 0 3mm; }
-h3 { font-size: 12pt; margin: 4mm 0 2mm; color: #3B5BDB; }
+.foot { position: absolute; bottom: 7mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: #8C7AA3; }
+.part { display: inline-block; font-size: 9.5pt; font-weight: 800; color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); border-radius: 20px; padding: .6mm 4mm; margin-bottom: 3mm; }
+h1 { font-size: 21pt; margin: 0 0 4mm; font-weight: 800; }
+h2 { font-size: 15pt; margin: 0 0 3mm; font-weight: 800; }
+h3 { font-size: 12pt; margin: 4mm 0 2mm; color: var(--deep); font-weight: 800; }
 p, li { font-size: 10.5pt; line-height: 1.6; margin: 0; }
 ul { margin: 1mm 0 0; padding-left: 5mm; }
 .cols { display: flex; gap: 8mm; }
 .cols > div { flex: 1; }
-.card { background: #F5F6FA; border: 1px solid #E6E8EF; border-radius: 10px; padding: 4mm 5mm; }
+.card { background: var(--cream); border: 2px solid var(--ink); border-radius: 14px; padding: 4mm 5mm; box-shadow: 0 3px 0 var(--ink); }
 .flow { display: flex; align-items: center; gap: 2mm; margin: 3mm 0; flex-wrap: nowrap; }
-.step { background: #fff; border: 2px solid #4F7BFF; border-radius: 10px; padding: 2.5mm 3mm; text-align: center; font-size: 9.5pt; font-weight: 700; min-width: 27mm; }
-.step small { display: block; font-weight: 400; color: #6B7080; font-size: 8pt; margin-top: 1mm; }
-.arrow { color: #4F7BFF; font-weight: 700; font-size: 14pt; }
-.note { font-size: 9pt; color: #6B7080; margin-top: 1.5mm; }
-table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
-th { background: #EEF2FF; color: #3B5BDB; text-align: left; padding: 1.8mm 2.5mm; border-bottom: 2px solid #C9D6FF; }
-td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #E6E8EF; vertical-align: top; }
-.key { display: inline-block; min-width: 10mm; text-align: center; background: #fff; border: 1px solid #D5D9E2; border-bottom: 3px solid #C3C8D4; border-radius: 5px; padding: .5mm 2mm; font-weight: 700; color: #3B5BDB; font-size: 9pt; }
-.tag { display: inline-block; font-size: 8pt; padding: .3mm 2mm; border-radius: 8px; background: #E7F5EE; color: #0CA678; font-weight: 700; }
-.tag.manual { background: #FFF4E6; color: #E8590C; }
-.big { font-size: 26pt; font-weight: 800; color: #4F7BFF; }
-img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
-.cover { background: linear-gradient(135deg, #4F7BFF, #7B5CFF); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 30mm; }
-.cover h1 { font-size: 34pt; margin: 6mm 0 3mm; }
-.cover p { font-size: 14pt; opacity: .95; }
-.cover .meta { margin-top: 14mm; font-size: 11pt; opacity: .85; }
+.step { background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); padding: 2.5mm 3mm; text-align: center; font-size: 9.5pt; font-weight: 800; min-width: 27mm; }
+.step small { display: block; font-weight: 400; color: #6B5A7A; font-size: 8pt; margin-top: 1mm; }
+.arrow { color: var(--deep); font-weight: 800; font-size: 14pt; }
+.note { font-size: 9pt; color: #6B5A7A; margin-top: 1.5mm; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 9.5pt; background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
+th { background: var(--lav); color: var(--ink); text-align: left; padding: 1.8mm 2.5mm; border-bottom: 2px solid var(--ink); font-weight: 800; }
+td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #E5D6F5; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.key { display: inline-block; min-width: 10mm; text-align: center; background: var(--yellow); border: 1.5px solid var(--ink); border-bottom: 3px solid var(--ink); border-radius: 6px; padding: .3mm 2mm; font-weight: 800; color: var(--ink); font-size: 9pt; }
+.tag { display: inline-block; font-size: 8pt; padding: .3mm 2mm; border-radius: 8px; background: #DDF5E7; color: #12704A; font-weight: 800; border: 1.5px solid #12704A; }
+.tag.manual { background: #FFF1D6; color: #A05A00; border-color: #A05A00; }
+img.shot { width: 100%; border-radius: 10px; border: 2px solid var(--ink); }
+.cover { background: var(--purple); color: var(--ink); display: flex; flex-direction: row; align-items: center; gap: 16mm; padding: 0 26mm; }
+.cover h1 { font-size: 44pt; margin: 0 0 3mm; }
+.cover p { font-size: 14pt; }
+.cover .meta { margin-top: 12mm; font-size: 11pt; display: inline-block; background: var(--cream); border: 2px solid var(--ink); border-radius: 20px; padding: 1.5mm 5mm; }
+.bubble { display: inline-block; background: var(--cream); border: 2.5px solid var(--ink); border-radius: 18px; padding: 2mm 6mm; font-size: 15pt; font-weight: 800; margin-bottom: 4mm; }
 </style>
 </head>
 <body>
 
 <!-- 1. 표지 -->
 <section class="page cover">
-  <img src="icon_on.png" style="width:30mm;height:30mm">
-  <h1>게임 번역기</h1>
-  <p>게임 화면의 영어를 읽어, 맥락을 살린 한국어로 그 자리에 덮어 보여 주는 무료 번역 프로그램</p>
-  <p style="margin-top:2mm">제품 요구사항(PRD)과 기능 명세(SPEC)</p>
-  <div class="meta">작성: 김규헌 · 2026년 12월 9일 · v0.7.0 기준</div>
+  <img src="icon_on.png" style="width:95mm;height:95mm">
+  <div>
+    <div class="bubble">영어 게임, 뭐라는지 모르겠다면?</div>
+    <h1>뭐라노?</h1>
+    <p>게임 화면의 영어를 읽어, 맥락을 살린 한국어로 그 자리에 덮어 보여 주는 무료 번역 프로그램</p>
+    <p style="margin-top:2mm">제품 요구사항(PRD)과 기능 명세(SPEC)</p>
+    <div class="meta">작성: 김규헌 · 2026년 12월 9일 · v0.8.0 기준</div>
+  </div>
 </section>
 
 <!-- 2. 개요 + 서사 -->
 <section class="page">
   <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
   <h1>1. 프로젝트 개요</h1>
-  <p>Windows에서 게임을 하는 동안, 화면에 보이는 <b>영어</b>를 읽어서 <b>게임 맥락에 맞는 한국어</b>로 번역하고, 원문이 있던 자리에 원래 배경색·글자색으로 덮어 보여 준다.
+  <p><b>뭐라노?</b>는 Windows에서 게임을 하는 동안, 화면에 보이는 <b>영어</b>를 읽어서 <b>게임 맥락에 맞는 한국어</b>로 번역하고, 원문이 있던 자리에 원래 배경색·글자색으로 덮어 보여 준다.
   번역과 글자 인식은 모두 <b>내 PC 안에서 무료</b>로 돌아가며, 게임 파일은 전혀 건드리지 않는다.</p>
   <div class="flow">
     <div class="step">화면이 바뀜<small>또는 F9</small></div><span class="arrow">›</span>
@@ -83,7 +88,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       돈이 드는 번역 서비스 없이 PC 안의 무료 모델로 돌린다.</p>
     </div>
   </div>
-  <div class="foot"><span>게임 번역기 PRD</span><span>2</span></div>
+  <div class="foot"><span>뭐라노? PRD</span><span>2</span></div>
 </section>
 
 <!-- 3. 목표 / 비목표 / 사용자 -->
@@ -125,7 +130,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       </div>
     </div>
   </div>
-  <div class="foot"><span>게임 번역기 PRD</span><span>3</span></div>
+  <div class="foot"><span>뭐라노? PRD</span><span>3</span></div>
 </section>
 
 <!-- 4. 핵심 기능 -->
@@ -142,7 +147,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
     <div class="card"><h3 style="margin-top:0">6.3 자연스러운 표시</h3><p>원문 자리를 원래 배경색으로 덮고 비슷한 글자색으로 씀. 가운데 정렬 유지, 그림(아이콘)은 가리지 않음. 클릭은 게임으로 통과.</p></div>
     <div class="card"><h3 style="margin-top:0">6.4 모드 게임 미리 번역</h3><p>모드 게임(현재 마인크래프트 모드팩) 폴더를 고르면 언어 파일을 <b>읽기만</b> 해서 미리 번역해 둠. 게임 중엔 즉시 표시("Nutrients: %s" 같은 빈칸 문장도).</p></div>
   </div>
-  <div class="foot"><span>게임 번역기 PRD</span><span>4</span></div>
+  <div class="foot"><span>뭐라노? PRD</span><span>4</span></div>
 </section>
 
 <!-- 5. 주요 화면 -->
@@ -157,7 +162,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <h3>7.2 작업 표시줄 아이콘</h3>
       <div style="display:flex;gap:5mm;align-items:center">
         <img src="icon_on.png" style="width:16mm"><img src="icon_off.png" style="width:16mm">
-        <p>파랑 = 켜짐, 회색 = 꺼짐. <b>왼쪽 클릭</b> 켜기/끄기, <b>오른쪽 클릭</b> 메뉴: 게임 고르기(자동 인식/게임별 프로필), 자동 번역, 영역, 모델 크기, 시작 방식, 모드 게임 미리 번역, 문제 저장 폴더, 사용법, 끄기</p>
+        <p>비둘기 = 켜짐, 회색 비둘기 = 꺼짐. <b>왼쪽 클릭</b> 켜기/끄기, <b>오른쪽 클릭</b> 메뉴: 게임 고르기(자동 인식/게임별 프로필), 자동 번역, 영역, 모델 크기, 시작 방식, 모드 게임 미리 번역, 문제 저장 폴더, 사용법, 끄기</p>
       </div>
       <h3>7.3 단축키</h3>
       <table>
@@ -173,7 +178,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <p>zip을 풀고 exe 실행 → 번역 엔진(Ollama)이 없으면 "설치할까요?" → 그래픽카드에 맞는 모델을 진행 막대와 함께 자동 다운로드.</p>
     </div>
   </div>
-  <div class="foot"><span>게임 번역기 PRD</span><span>5</span></div>
+  <div class="foot"><span>뭐라노? PRD</span><span>5</span></div>
 </section>
 
 <!-- 6. 성공 기준 -->
@@ -197,7 +202,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
     <li>움직이는 글자(자막·스크롤) 따라가기 모드 — 그래픽카드 부담 때문에 보류</li>
     <li>게임 용어에 마우스를 올리면 설명 띄우기 — 프로필 용어집에 설명이 있는 단어만 대상으로 할지 결정 필요</li>
   </ul>
-  <div class="foot"><span>게임 번역기 PRD</span><span>6</span></div>
+  <div class="foot"><span>뭐라노? PRD</span><span>6</span></div>
 </section>
 
 <!-- 7. 기술 환경 -->
@@ -233,7 +238,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <p style="font-size:9.5pt">capture(캡처) · ocr(글자 읽기) · text_filter / paragraphs(거르기·문단) · translator / cache(번역·저장) · colors / overlay(표시) · watcher(화면 변화) · modpack / pretranslate(모드 게임 미리 번역) · app(작업 표시줄·단축키)</p>
     </div>
   </div>
-  <div class="foot"><span>게임 번역기 SPEC</span><span>7</span></div>
+  <div class="foot"><span>뭐라노? SPEC</span><span>7</span></div>
 </section>
 
 <!-- 8. 기능 요구사항 -->
@@ -269,7 +274,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
     </table>
   </div>
   <p class="note" style="margin-top:3mm">번역 규칙(프롬프트): 의역 우선 · OCR 오타를 문맥으로 바로잡기 · 짧은 버튼은 짧게 · 고유명사·코드·자리표시(%s)는 그대로 · 용어집 단어를 빠뜨리면 원문 옆에 번역어를 붙여 한 번 더 번역 · 원문보다 훨씬 긴 결과(모델의 설명)는 표시하지 않음</p>
-  <div class="foot"><span>게임 번역기 SPEC</span><span>8</span></div>
+  <div class="foot"><span>뭐라노? SPEC</span><span>8</span></div>
 </section>
 
 <!-- 9. 테스트 / 이후 -->
@@ -295,7 +300,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <h1>12. 이후 계획</h1>
       <div class="card">
         <ul>
-          <li><b>배포:</b> GitHub Releases에 zip으로 올림 (현재 v0.7.0). 친구는 zip을 받아 exe만 실행.</li>
+          <li><b>배포:</b> GitHub Releases에 zip으로 올림 (현재 v0.8.0). 친구는 zip을 받아 exe만 실행.</li>
           <li><b>개선 흐름:</b> 친구가 이상한 화면에서 <span class="key">F10</span> → 저장 폴더를 개발자에게 전달 → 시험 화면으로 넣고 규칙 수정 → 새 버전 배포.</li>
           <li><b>남은 확인:</b> 빈 PC 첫 설치, 실제 모드 게임 미리 번역 시간, Steam 무결성 검사 0개.</li>
           <li><b>다음 기능 후보:</b> 용어 설명 툴팁, 움직이는 글자 따라가기, 번역 직접 고치기(용어집 자동 저장), 모드 게임용 한국어 언어 팩 만들기.</li>
@@ -305,7 +310,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <p>github.com/Kyu-Kim0222/game-translator</p>
     </div>
   </div>
-  <div class="foot"><span>게임 번역기 SPEC</span><span>9</span></div>
+  <div class="foot"><span>뭐라노? SPEC</span><span>9</span></div>
 </section>
 
 </body>
