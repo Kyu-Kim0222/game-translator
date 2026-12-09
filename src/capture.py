@@ -26,7 +26,7 @@ def foreground_window_rect():
 
 
 BROWSERS = {"chrome.exe", "whale.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe"}
-BROWSER_TOP = 90  # 100% 화면 배율에서 탭 줄 + 주소창 높이(픽셀). 배율에 맞춰 늘린다
+BROWSER_TOP = 120  # 100% 화면 배율에서 탭 줄 + 주소창 + 북마크 줄 높이(픽셀). 배율에 맞춰 늘린다
 
 
 def browser_top_margin():

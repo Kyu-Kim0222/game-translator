@@ -5,7 +5,7 @@
 - F9  : 지금 화면 번역 / 번역 지우기
 - Esc : 번역 중이면 멈추고, 떠 있는 번역을 지운다
 - F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다. 한 번 더 누르면 영역 해제
-- "번" 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
+- F6 또는 "번" 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
 - 인터넷 브라우저 창에서는 위쪽 탭·주소창을 번역하지 않는다 (FR-18)
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
 - F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
@@ -24,9 +24,10 @@ from pathlib import Path
 os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"  # 캡처 좌표(실제 픽셀)와 창 좌표를 같게 맞춘다
 
 from PySide6.QtCore import QObject, QTimer, Signal  # noqa: E402
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QIcon, QPainter, QPixmap  # noqa: E402
+from PySide6.QtGui import QAction, QActionGroup  # noqa: E402
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon  # noqa: E402
 
+from src import icons  # noqa: E402
 from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
@@ -44,8 +45,8 @@ from src.text_filter import lines_to_translate  # noqa: E402
 from src.watcher import Watcher  # noqa: E402
 from src.welcome import Welcome  # noqa: E402
 
-VK_ESCAPE, VK_F7, VK_F8, VK_F9, VK_F10 = 0x1B, 0x76, 0x77, 0x78, 0x79
-TRANSLATE, REPORT, PICK = 1, 2, 3  # 단축키 번호
+VK_ESCAPE, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10 = 0x1B, 0x75, 0x76, 0x77, 0x78, 0x79
+TRANSLATE, REPORT, PICK, TOGGLE = 1, 2, 3, 4  # 단축키 번호
 WM_HOTKEY = 0x0312
 user32 = ctypes.windll.user32
 
@@ -60,9 +61,9 @@ class Events(QObject):
 
 
 def listen_hotkey(events):
-    """F7, F9, F10을 전역 단축키로 등록한다. 게임이 맨 앞에 있어도 눌림을 받는다.
+    """F6, F7, F9, F10을 전역 단축키로 등록한다. 게임이 맨 앞에 있어도 눌림을 받는다.
     Esc는 게임도 써야 하므로 등록하지 않고, 번역 중일 때만 눌렸는지 살핀다 (on_peek)."""
-    for key_id, vk, name in ((TRANSLATE, VK_F9, "F9"), (REPORT, VK_F10, "F10"), (PICK, VK_F7, "F7")):
+    for key_id, vk, name in ((TRANSLATE, VK_F9, "F9"), (REPORT, VK_F10, "F10"), (PICK, VK_F7, "F7"), (TOGGLE, VK_F6, "F6")):
         if not user32.RegisterHotKey(None, key_id, 0, vk):
             print(f"{name} 단축키를 등록하지 못했어요. 다른 프로그램이 쓰고 있을 수 있어요.")
     msg = wintypes.MSG()
@@ -100,22 +101,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
 
 
 def tray_icon(on=True):
-    color = QColor(52, 120, 246) if on else QColor(140, 140, 140)
-    pix = QPixmap(64, 64)
-    pix.fill(QColor(0, 0, 0, 0))
-    p = QPainter(pix)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.setBrush(color)
-    p.setPen(color)
-    p.drawRoundedRect(2, 2, 60, 60, 14, 14)
-    font = QFont("Malgun Gothic")
-    font.setPixelSize(40)
-    font.setBold(True)
-    p.setFont(font)
-    p.setPen(QColor(255, 255, 255))
-    p.drawText(pix.rect(), 0x84, "번")  # 0x84 = 가운데 정렬
-    p.end()
-    return QIcon(pix)
+    return icons.icon(on)
 
 
 class TranslatorApp:
@@ -158,9 +144,9 @@ class TranslatorApp:
     # ---------- 작업 표시줄 아이콘 메뉴 ----------
     def build_tray(self):
         self.tray = QSystemTrayIcon(tray_icon())
-        self.tray.setToolTip("게임 번역기 (F9 번역, F8 원문 보기, F10 문제 저장)")
+        self.tray.setToolTip("게임 번역기 (F6 켜기/끄기, F9 번역, F8 원문 보기)")
         menu = QMenu()
-        self.enable_action = QAction("번역 켜기", menu, checkable=True, checked=self.settings["enabled"])
+        self.enable_action = QAction("번역 켜기 (F6)", menu, checkable=True, checked=self.settings["enabled"])
         self.enable_action.triggered.connect(self.set_enabled)
         menu.addAction(self.enable_action)
         menu.addSeparator()
@@ -216,7 +202,7 @@ class TranslatorApp:
             self.cancel.set()
             self.overlay.hide()
         self.set_auto(self.settings["auto"])
-        self.tray.showMessage("게임 번역기", "번역을 켰어요" if on else "번역을 껐어요. 아이콘을 누르면 다시 켜져요")
+        self.tray.showMessage("게임 번역기", "번역을 켰어요" if on else "번역을 껐어요. F6이나 아이콘을 누르면 다시 켜져요")
 
     def set_auto(self, on):
         self.settings["auto"] = bool(on)
@@ -291,7 +277,7 @@ class TranslatorApp:
     def on_pre_done(self, message):
         self.pre_stop = None
         self.pre_action.setText("모드팩 미리 번역하기…")
-        self.tray.setToolTip("게임 번역기 (F9 번역, F8 원문 보기, F10 문제 저장)")
+        self.tray.setToolTip("게임 번역기 (F6 켜기/끄기, F9 번역, F8 원문 보기)")
         self.tray.showMessage("게임 번역기", message)
 
     def open_reports(self):
@@ -324,7 +310,10 @@ class TranslatorApp:
             self.overlay.show_over(rect)
 
     def on_hotkey(self, key_id):
-        if not self.settings["enabled"]:  # 번역이 꺼져 있으면 단축키도 쉰다
+        if key_id == TOGGLE:  # F6: 게임 중에 바로 번역 켜기/끄기 (꺼져 있어도 동작해야 한다)
+            self.set_enabled(not self.settings["enabled"])
+            return
+        if not self.settings["enabled"]:  # 번역이 꺼져 있으면 다른 단축키는 쉰다
             return
         if key_id == REPORT:
             self.on_report()
