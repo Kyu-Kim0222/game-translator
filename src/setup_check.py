@@ -56,23 +56,45 @@ def _has_model(model):
 
 
 def _pull_model(model):
+    """모델을 내려받는다. 연결이 끊겨도(예: 방금 설치한 Ollama가 다시 켜질 때) 이어받기로 몇 번 다시 시도한다."""
     dialog = QProgressDialog(f"번역 모델을 내려받는 중이에요 ({model}).\n처음 한 번만 필요해요.", "취소", 0, 100)
     dialog.setWindowTitle("뭐라노? 준비")
     dialog.setMinimumDuration(0)
+    for attempt in range(5):
+        try:
+            if _pull_once(model, dialog):
+                dialog.close()
+                return True
+            return False  # 친구가 취소
+        except (OSError, ValueError, urllib.error.URLError):
+            dialog.setLabelText(f"연결이 끊겨서 이어서 받는 중이에요… ({attempt + 1}/5)\n({model})")
+            QApplication.processEvents()
+            time.sleep(3)
+            start_ollama()
+    dialog.close()
+    QMessageBox.warning(None, "뭐라노? 준비",
+                        "번역 모델을 내려받지 못했어요. 인터넷 연결을 확인하고 다시 실행해 주세요.\n"
+                        "(받던 데까지는 저장돼 있어서 다시 실행하면 이어서 받아요)")
+    return False
+
+
+def _pull_once(model, dialog):
+    """한 번 받아 본다. 다 받으면 True, 취소하면 False, 연결이 끊기면 예외."""
     req = urllib.request.Request(OLLAMA + "/api/pull", json.dumps({"model": model}).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req) as resp:
         for raw in resp:
             line = json.loads(raw)
+            if line.get("error"):
+                raise OSError(line["error"])
             if line.get("total"):
                 dialog.setValue(int(line.get("completed", 0) * 100 / line["total"]))
             QApplication.processEvents()
             if dialog.wasCanceled():
                 return False
             if line.get("status") == "success":
-                break
-    dialog.close()
-    return True
+                return True
+    raise OSError("다운로드가 끝나기 전에 연결이 닫힘")
 
 
 def ensure_ready(model):
@@ -93,6 +115,10 @@ def ensure_ready(model):
         if not start_ollama():
             QMessageBox.warning(None, "뭐라노? 준비", "Ollama를 켜지 못했어요. 컴퓨터를 다시 켠 뒤 다시 실행해 주세요.")
             return False
-    if not _has_model(model):
+    try:
+        has = _has_model(model)
+    except (OSError, ValueError):
+        has = False
+    if not has:
         return _pull_model(model)
     return True
