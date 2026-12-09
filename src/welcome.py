@@ -14,20 +14,20 @@ from src import icons
 INK, BUBBLE, BG_TOP, BG_BOTTOM, YELLOW, PIGEON = "#3D1D1E", "#FFFEFB", "#DBA0FE", "#C2B5FB", "#FFD54F", "#A39DBF"
 STYLE = f"""
 QDialog {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {BG_TOP}, stop:1 {BG_BOTTOM}); }}
-QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 16px; background: transparent; }}
-QLabel#title {{ font-size: 40px; font-weight: 900; color: {INK}; }}
-QLabel#subtitle {{ font-size: 15px; color: {INK}; background: {BUBBLE}; border: 2.5px solid {INK};
+QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 18px; background: transparent; }}
+QLabel#title {{ font-size: 46px; font-weight: 900; color: {INK}; }}
+QLabel#subtitle {{ font-size: 17px; color: {INK}; background: {BUBBLE}; border: 2.5px solid {INK};
                   border-radius: 16px; padding: 8px 12px; }}
-QLabel#cardTitle {{ font-size: 19px; font-weight: 900; color: {INK}; }}
+QLabel#cardTitle {{ font-size: 22px; font-weight: 900; color: {INK}; }}
 QLabel#key {{ background: {YELLOW}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
-             border-radius: 9px; font-size: 16px; font-weight: 900; color: {INK}; }}
+             border-radius: 9px; font-size: 18px; font-weight: 900; color: {INK}; }}
 QFrame#card {{ background: {BUBBLE}; border: 2.5px solid {INK}; border-radius: 20px; }}
 QPushButton {{ background: {YELLOW}; color: {INK}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
-              border-radius: 16px; padding: 14px; font-family: 'Malgun Gothic'; font-size: 19px; font-weight: 900; }}
+              border-radius: 16px; padding: 16px; font-family: 'Malgun Gothic'; font-size: 22px; font-weight: 900; }}
 QPushButton:hover {{ background: #FFC928; }}
 QScrollArea, QWidget#content {{ background: transparent; border: none; }}
 """
-WIDTH = 720  # 안내 창 폭 (처음 그림 화면도 같은 폭)
+WIDTH = 800  # 안내 창 폭 (처음 그림 화면도 같은 폭)
 
 def max_height():
     """창 높이는 화면(작업 표시줄 뺀 영역)의 90%까지만."""
@@ -71,7 +71,7 @@ class Welcome(QDialog):
 
         header = QHBoxLayout()
         logo = QLabel()
-        logo.setPixmap(icons.pixmap(124))
+        logo.setPixmap(icons.pixmap(140))
         titles = QVBoxLayout()
         titles.addWidget(QLabel("뭐라노?", objectName="title"))
         titles.addWidget(_text("영어 몰라도 괜찮아요! 게임 화면의 영어를 읽어서, 그 자리에 한국어로 덮어 보여 줘요.<br>"
@@ -86,10 +86,10 @@ class Welcome(QDialog):
         for row, (key, desc) in enumerate(SHORTCUTS):
             cap = QLabel(key, objectName="key")
             cap.setAlignment(Qt.AlignCenter)
-            cap.setFixedSize(68, 40)
+            cap.setFixedSize(76, 44)
             keys.addWidget(cap, row, 0, Qt.AlignLeft | Qt.AlignVCenter)
             keys.addWidget(_text(desc), row, 1, Qt.AlignVCenter)
-            keys.setRowMinimumHeight(row, 48)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
+            keys.setRowMinimumHeight(row, 54)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
         keys.setColumnStretch(1, 1)
 
         # 내용은 스크롤 영역 안에: 화면이 작은 PC(예: 1080p)에서도 창이 화면 밖으로 넘치지 않게
