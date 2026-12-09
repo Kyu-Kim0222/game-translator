@@ -48,6 +48,7 @@ from src.setup_check import ensure_ready, start_ollama  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
 from src.uninstall import UninstallDialog, remove  # noqa: E402
 from src.watcher import Watcher  # noqa: E402
+from src.intro import Intro  # noqa: E402
 from src.welcome import Welcome  # noqa: E402
 
 VK_ESCAPE, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10 = 0x1B, 0x75, 0x76, 0x77, 0x78, 0x79
@@ -161,8 +162,11 @@ class TranslatorApp:
         self.start_steam_watch()
         self.set_auto(self.settings["auto"])
         self.tray.setIcon(tray_icon(self.settings["enabled"]))
-        if not self.settings["welcomed"]:  # 처음 실행이면 사용법 안내 (FR-17)
-            Welcome().exec()
+        if not self.settings["welcomed"]:  # 처음 실행이면 비둘기 그림 → 사용법 안내 (FR-17)
+            intro = Intro()
+            intro.exec()
+            if not intro.skipped:  # "건너뛰기"를 누르면 안내 창 없이 바로 시작
+                Welcome().exec()
             self.settings["welcomed"] = True
             config.save(self.settings)
 
