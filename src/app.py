@@ -124,7 +124,7 @@ def run_pipeline(events, profile, region=None, cancel=None):
 
 
 def tray_icon(on=True):
-    return icons.icon(on)
+    return icons.tray(on)
 
 
 class TranslatorApp:
