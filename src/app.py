@@ -46,6 +46,7 @@ from src.region_picker import RegionPicker  # noqa: E402
 from src.report import FOLDER as REPORT_FOLDER, save_report  # noqa: E402
 from src.setup_check import ensure_ready, start_ollama  # noqa: E402
 from src.text_filter import lines_to_translate  # noqa: E402
+from src.uninstall import UninstallDialog, remove  # noqa: E402
 from src.watcher import Watcher  # noqa: E402
 from src.welcome import Welcome  # noqa: E402
 
@@ -210,6 +211,7 @@ class TranslatorApp:
         self.pre_action = menu.addAction("모드팩 미리 번역하기…", self.toggle_pretranslate)
         menu.addAction("문제 저장 폴더 열기", self.open_reports)
         menu.addAction("사용법 보기", lambda: Welcome().exec())
+        menu.addAction("완전히 지우기…", self.uninstall)
         menu.addAction("끄기", self.app.quit)
         self.tray.setContextMenu(menu)
         # 아이콘을 왼쪽 클릭하면 번역 켜기/끄기 (오른쪽 클릭은 메뉴)
@@ -342,6 +344,20 @@ class TranslatorApp:
         self.pre_action.setText("모드팩 미리 번역하기…")
         self.tray.setToolTip("게임 번역기 (F6 켜기/끄기, F9 번역, F8 원문 보기)")
         self.tray.showMessage("게임 번역기", message)
+
+    def uninstall(self):
+        """완전히 지우기: 지울 것을 고르게 한 뒤 지우고 프로그램을 끝낸다."""
+        dialog = UninstallDialog()
+        if dialog.exec() != UninstallDialog.Accepted:
+            return
+        self.watch_timer.stop()
+        self.steam_timer.stop()
+        if self.pre_stop is not None:
+            self.pre_stop.set()
+        done = remove(dialog.choices())
+        QMessageBox.information(None, "게임 번역기", "지웠어요.\n\n" + "\n".join("• " + d for d in done))
+        self.tray.hide()
+        self.app.quit()
 
     def open_reports(self):
         REPORT_FOLDER.mkdir(parents=True, exist_ok=True)
