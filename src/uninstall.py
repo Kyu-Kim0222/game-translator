@@ -4,7 +4,7 @@
 - 번역기 설정·저장된 번역    %LOCALAPPDATA%\\game-translator
 - 시작 프로그램 등록          (항상 해제)
 - 번역 모델                  이 프로그램이 쓰는 EXAONE 3.5 모델만 (Ollama의 다른 모델은 건드리지 않는다)
-- 문제 저장 폴더              문서\\게임번역기_문제저장 (기본은 남겨 둠: 사용자가 저장한 것)
+- 문제 저장 폴더              문서\\뭐라노_문제저장 (기본은 남겨 둠: 사용자가 저장한 것)
 - Ollama 프로그램             Ollama 자체 제거 프로그램 실행 (기본은 남겨 둠: 다른 프로그램이 쓸 수 있음)
 - 이 프로그램 폴더            exe가 끝난 뒤 지운다 (설치 파일로 실행했을 때만)
 """
@@ -81,7 +81,7 @@ def remove(choices):
 class UninstallDialog(QDialog):
     def __init__(self):
         super().__init__(None, Qt.WindowStaysOnTopHint)
-        self.setWindowTitle("게임 번역기 완전히 지우기")
+        self.setWindowTitle("뭐라노? 완전히 지우기")
         self.setMinimumWidth(460)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("<b>무엇을 지울까요?</b> 지운 것은 되돌릴 수 없어요."))
@@ -89,8 +89,8 @@ class UninstallDialog(QDialog):
         options = [
             ("data", "번역기 설정과 저장된 번역", True),
             ("models", "번역 모델 (약 2~20GB, 이 프로그램이 받은 것만)", True),
-            ("program", "이 프로그램 폴더 (게임 번역기.exe가 있는 폴더)", program_folder() is not None),
-            ("reports", "문제 저장 폴더 (문서\\게임번역기_문제저장)", False),
+            ("program", "이 프로그램 폴더 (뭐라노.exe가 있는 폴더)", program_folder() is not None),
+            ("reports", "문제 저장 폴더 (문서\\뭐라노_문제저장)", False),
             ("ollama", "Ollama 프로그램 (다른 프로그램이 쓰고 있으면 남겨 두세요)", False),
         ]
         for key, label, checked in options:

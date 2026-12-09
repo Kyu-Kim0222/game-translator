@@ -1,6 +1,6 @@
 """T2.7 (FR-13): 번역이 이상한 화면을 폴더에 저장한다. 인터넷으로 보내지 않는다.
 
-저장 위치: 문서\\게임번역기_문제저장\\<날짜-시각>\\
+저장 위치: 문서\\뭐라노_문제저장\\<날짜-시각>\\
   original.png   번역하기 전 게임 화면
   translated.png 번역이 덮인 화면 (F10을 누른 순간)
   result.json    읽은 글자, 위치, 번역 결과, 게임 프로필 이름
@@ -13,7 +13,7 @@ from pathlib import Path
 import mss
 from PIL import Image
 
-FOLDER = Path.home() / "Documents" / "게임번역기_문제저장"
+FOLDER = Path.home() / "Documents" / "뭐라노_문제저장"
 
 
 def save_report(last):

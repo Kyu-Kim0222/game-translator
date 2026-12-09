@@ -57,7 +57,7 @@ def _has_model(model):
 
 def _pull_model(model):
     dialog = QProgressDialog(f"번역 모델을 내려받는 중이에요 ({model}).\n처음 한 번만 필요해요.", "취소", 0, 100)
-    dialog.setWindowTitle("게임 번역기 준비")
+    dialog.setWindowTitle("뭐라노? 준비")
     dialog.setMinimumDuration(0)
     req = urllib.request.Request(OLLAMA + "/api/pull", json.dumps({"model": model}).encode(),
                                  {"Content-Type": "application/json"})
@@ -80,18 +80,18 @@ def ensure_ready(model):
     if not _running():
         if not OLLAMA_EXE.exists():
             answer = QMessageBox.question(
-                None, "게임 번역기 준비",
+                None, "뭐라노? 준비",
                 "번역에 쓰는 무료 프로그램(Ollama)이 없어요.\n지금 설치할까요? (약 1GB, 몇 분 걸려요)")
             if answer != QMessageBox.Yes:
                 return False
-            box = QMessageBox(QMessageBox.Information, "게임 번역기 준비", "Ollama를 설치하는 중이에요. 잠시만 기다려 주세요…")
+            box = QMessageBox(QMessageBox.Information, "뭐라노? 준비", "Ollama를 설치하는 중이에요. 잠시만 기다려 주세요…")
             box.setStandardButtons(QMessageBox.NoButton)
             box.show()
             QApplication.processEvents()
             _install_ollama()
             box.close()
         if not start_ollama():
-            QMessageBox.warning(None, "게임 번역기 준비", "Ollama를 켜지 못했어요. 컴퓨터를 다시 켠 뒤 다시 실행해 주세요.")
+            QMessageBox.warning(None, "뭐라노? 준비", "Ollama를 켜지 못했어요. 컴퓨터를 다시 켠 뒤 다시 실행해 주세요.")
             return False
     if not _has_model(model):
         return _pull_model(model)

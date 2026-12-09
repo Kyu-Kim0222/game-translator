@@ -1,4 +1,4 @@
-# 게임 번역 오버레이 (가칭)
+# 뭐라노? — 게임 화면 번역기
 
 Windows Steam 게임 화면의 영어 텍스트를 읽어(OCR), 게임 맥락을 살린 한국어 번역을 보여주는 도구.
 번역과 글자 인식은 모두 PC 안에서 무료로 돈다 (유료 API·외부 서버 없음).
@@ -13,15 +13,15 @@ Windows Steam 게임 화면의 영어 텍스트를 읽어(OCR), 게임 맥락을
 
 ## 친구용: 내려받아서 쓰기
 
-[Releases](https://github.com/Kyu-Kim0222/game-translator/releases)에서 zip을 받아 풀고 `게임 번역기.exe`를 실행한다. 자세한 사용법은 zip 안의 `사용법.txt`.
+[Releases](https://github.com/Kyu-Kim0222/game-translator/releases)에서 zip을 받아 풀고 `뭐라노.exe`를 실행한다. 자세한 사용법은 zip 안의 `사용법.txt`.
 
 ## 설치 파일 만들기 (개발자용)
 
 ```
 python tools/make_icon.py
-python -m PyInstaller --noconfirm --windowed --icon icon.ico --name "게임 번역기" --add-data "profiles;profiles" --collect-data rapidocr --collect-binaries onnxruntime --exclude-module torch --exclude-module torchvision --exclude-module matplotlib --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtMultimedia --exclude-module tkinter --exclude-module cryptography run_translator.py
+python -m PyInstaller --noconfirm --windowed --icon icon.ico --name "뭐라노" --add-data "profiles;profiles" --add-data "assets;assets" --collect-data rapidocr --collect-binaries onnxruntime --exclude-module torch --exclude-module torchvision --exclude-module matplotlib --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtMultimedia --exclude-module tkinter --exclude-module cryptography run_translator.py
 ```
-그 뒤 `dist/게임 번역기/_internal/cv2/opencv_videoio_ffmpeg*.dll`(동영상용, 안 씀)을 지우고 `사용법.txt`를 넣어 압축한다.
+그 뒤 `dist/뭐라노/_internal/cv2/opencv_videoio_ffmpeg*.dll`(동영상용, 안 씀)을 지우고 `사용법.txt`를 넣어 압축한다.
 
 ## 개발용으로 실행해 보기
 

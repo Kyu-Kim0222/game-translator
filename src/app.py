@@ -1,16 +1,16 @@
-"""게임 번역기 실행 파일: 게임 화면의 영어를 읽어 한국어 번역을 원문 위에 덮는다.
+"""뭐라노? 실행 파일: 게임 화면의 영어를 읽어 한국어 번역을 원문 위에 덮는다.
 
-실행: python -m src.app   (설치 파일에서는 "게임 번역기.exe")
-- 작업 표시줄 오른쪽 아래의 "번" 아이콘을 누르면 게임 고르기, 자동 번역 켜기/끄기, 끄기 메뉴가 나온다.
+실행: python -m src.app   (설치 파일에서는 "뭐라노.exe")
+- 작업 표시줄 오른쪽 아래의 비둘기 아이콘을 누르면 게임 고르기, 자동 번역 켜기/끄기, 끄기 메뉴가 나온다.
 - F9  : 지금 화면 번역 / 번역 지우기
 - Esc : 번역 중이면 멈추고, 떠 있는 번역을 지운다
 - F7  : 번역할 영역을 마우스로 고르기 (FR-9). 영역을 정하면 그 안만 번역한다. 한 번 더 누르면 영역 해제
-- F6 또는 "번" 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
+- F6 또는 비둘기 아이콘 왼쪽 클릭: 번역 켜기/끄기 (FR-16). 꺼져 있으면 아이콘이 회색
 - 인터넷 브라우저 창에서는 위쪽 탭·주소창을 번역하지 않는다 (FR-18)
 - 게임 고르기 "자동": 앞에 있는 창 제목을 보고 프로필을 고른다 (예: 제목에 Minecraft → 마인크래프트)
 - 시작 방식 (FR-11): 직접 / 컴퓨터 켤 때 자동 / Steam 켤 때 같이
 - F8  : 누르고 있는 동안 번역을 숨기고 원문 보기 (FR-6a)
-- F10 : 번역이 이상할 때 화면과 결과를 문서\\게임번역기_문제저장 폴더에 저장 (FR-13)
+- F10 : 번역이 이상할 때 화면과 결과를 문서\\뭐라노_문제저장 폴더에 저장 (FR-13)
 - 자동 번역을 켜면 화면이 바뀐 뒤 멈출 때마다 알아서 번역한다 (FR-1)
 - 메뉴 "모드팩 미리 번역하기": 마인크래프트 모드팩의 영어 문장을 미리 번역해 둔다 (FR-15, 모드 파일은 읽기만)
 """
@@ -169,7 +169,7 @@ class TranslatorApp:
     # ---------- 작업 표시줄 아이콘 메뉴 ----------
     def build_tray(self):
         self.tray = QSystemTrayIcon(tray_icon())
-        self.tray.setToolTip("게임 번역기 (F6 켜기/끄기, F9 번역, F8 원문 보기)")
+        self.tray.setToolTip("뭐라노? (F6 켜기/끄기, F9 번역, F8 원문 보기)")
         menu = QMenu()
         self.enable_action = QAction("번역 켜기 (F6)", menu, checkable=True, checked=self.settings["enabled"])
         self.enable_action.triggered.connect(self.set_enabled)
@@ -218,7 +218,7 @@ class TranslatorApp:
         self.tray.activated.connect(
             lambda reason: reason == QSystemTrayIcon.Trigger and self.set_enabled(not self.settings["enabled"]))
         self.tray.show()
-        self.tray.showMessage("게임 번역기", "준비 완료! 게임에서 F9를 누르면 번역해요.", QSystemTrayIcon.Information, 4000)
+        self.tray.showMessage("뭐라노?", "준비 완료! 게임에서 F9를 누르면 번역해요.", QSystemTrayIcon.Information, 4000)
 
     def set_profile(self, name):
         self.settings["profile"] = name
@@ -239,7 +239,7 @@ class TranslatorApp:
         config.save(self.settings)
         startup.apply(mode)
         self.start_steam_watch()
-        self.tray.showMessage("게임 번역기", f"시작 방식: {startup.MODES[mode]}")
+        self.tray.showMessage("뭐라노?", f"시작 방식: {startup.MODES[mode]}")
 
     def start_steam_watch(self):
         """Steam 켤 때 같이: 5초마다 Steam이 켜져 있는지 보고, 켜지면 번역 켜기 / 꺼지면 끄기."""
@@ -267,7 +267,7 @@ class TranslatorApp:
             self.cancel.set()
             self.overlay.hide()
         self.set_auto(self.settings["auto"])
-        self.tray.showMessage("게임 번역기", "번역을 켰어요" if on else "번역을 껐어요. F6이나 아이콘을 누르면 다시 켜져요")
+        self.tray.showMessage("뭐라노?", "번역을 켰어요" if on else "번역을 껐어요. F6이나 아이콘을 누르면 다시 켜져요")
 
     def set_auto(self, on):
         self.settings["auto"] = bool(on)
@@ -285,7 +285,7 @@ class TranslatorApp:
         self.overlay.hide()
         self.watcher = Watcher()  # 보는 곳이 바뀌었으니 화면 기억을 새로 시작한다
         if region:
-            self.tray.showMessage("게임 번역기", "이제 고른 영역 안만 번역해요. 영역 지우기는 \"번\" 아이콘 메뉴에서.")
+            self.tray.showMessage("뭐라노?", "이제 고른 영역 안만 번역해요. 영역 지우기는 비둘기 아이콘 메뉴에서.")
             self.watcher.mark_translated(self.region())
             self.translate_now()
 
@@ -293,7 +293,7 @@ class TranslatorApp:
         """F7: 영역이 없으면 고르고, 이미 있으면 풀어서 화면 전체를 번역한다."""
         if self.settings["region"]:
             self.set_region(None)
-            self.tray.showMessage("게임 번역기", "영역을 풀었어요. 이제 화면 전체를 번역해요.")
+            self.tray.showMessage("뭐라노?", "영역을 풀었어요. 이제 화면 전체를 번역해요.")
         else:
             self.overlay.hide()
             self.picker.open()
@@ -319,11 +319,11 @@ class TranslatorApp:
             return
         folder = Path(folder)
         if not (folder / "mods").is_dir():
-            QMessageBox.warning(None, "게임 번역기", "이 폴더에는 mods 폴더가 없어요.\n모드팩 폴더(안에 mods가 있는 곳)를 골라 주세요.")
+            QMessageBox.warning(None, "뭐라노?", "이 폴더에는 mods 폴더가 없어요.\n모드팩 폴더(안에 mods가 있는 곳)를 골라 주세요.")
             return
         self.pre_stop = threading.Event()
         profile = translator.load_profile("minecraft")
-        self.tray.showMessage("게임 번역기", "모드팩 미리 번역을 시작했어요. 메뉴에서 진행 상황을 볼 수 있어요.")
+        self.tray.showMessage("뭐라노?", "모드팩 미리 번역을 시작했어요. 메뉴에서 진행 상황을 볼 수 있어요.")
 
         def work():
             try:
@@ -337,13 +337,13 @@ class TranslatorApp:
 
     def on_pre_progress(self, done, total):
         self.pre_action.setText(f"미리 번역 중 {done:,}/{total:,} (누르면 멈추기)")
-        self.tray.setToolTip(f"게임 번역기 - 모드팩 미리 번역 {done:,}/{total:,}")
+        self.tray.setToolTip(f"뭐라노? - 모드팩 미리 번역 {done:,}/{total:,}")
 
     def on_pre_done(self, message):
         self.pre_stop = None
         self.pre_action.setText("모드팩 미리 번역하기…")
-        self.tray.setToolTip("게임 번역기 (F6 켜기/끄기, F9 번역, F8 원문 보기)")
-        self.tray.showMessage("게임 번역기", message)
+        self.tray.setToolTip("뭐라노? (F6 켜기/끄기, F9 번역, F8 원문 보기)")
+        self.tray.showMessage("뭐라노?", message)
 
     def uninstall(self):
         """완전히 지우기: 지울 것을 고르게 한 뒤 지우고 프로그램을 끝낸다."""
@@ -355,7 +355,7 @@ class TranslatorApp:
         if self.pre_stop is not None:
             self.pre_stop.set()
         done = remove(dialog.choices())
-        QMessageBox.information(None, "게임 번역기", "지웠어요.\n\n" + "\n".join("• " + d for d in done))
+        QMessageBox.information(None, "뭐라노?", "지웠어요.\n\n" + "\n".join("• " + d for d in done))
         self.tray.hide()
         self.app.quit()
 
@@ -428,7 +428,7 @@ class TranslatorApp:
 
     def on_report(self):
         if not self.last or not self.overlay.isVisible():  # 번역이 떠 있을 때만 저장한다
-            self.tray.showMessage("게임 번역기", "먼저 F9로 번역한 다음, 번역이 떠 있을 때 F10을 누르세요.")
+            self.tray.showMessage("뭐라노?", "먼저 F9로 번역한 다음, 번역이 떠 있을 때 F10을 누르세요.")
             return
         # 번역이 덮인 화면도 찍히도록 잠깐 허용한다. 화면에 반영되려면 잠깐 기다려야 해서 0.3초 뒤에 찍는다.
         self.overlay.set_capturable(True)
