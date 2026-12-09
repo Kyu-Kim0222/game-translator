@@ -18,7 +18,8 @@ Windows Steam 게임 화면의 영어 텍스트를 읽어(OCR), 게임 맥락을
 ## 설치 파일 만들기 (개발자용)
 
 ```
-python -m PyInstaller --noconfirm --windowed --name "게임 번역기" --add-data "profiles;profiles" --collect-data rapidocr --collect-binaries onnxruntime --exclude-module torch --exclude-module torchvision --exclude-module matplotlib --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtMultimedia --exclude-module tkinter --exclude-module cryptography run_translator.py
+python tools/make_icon.py
+python -m PyInstaller --noconfirm --windowed --icon icon.ico --name "게임 번역기" --add-data "profiles;profiles" --collect-data rapidocr --collect-binaries onnxruntime --exclude-module torch --exclude-module torchvision --exclude-module matplotlib --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.QtQuick --exclude-module PySide6.QtQml --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtMultimedia --exclude-module tkinter --exclude-module cryptography run_translator.py
 ```
 그 뒤 `dist/게임 번역기/_internal/cv2/opencv_videoio_ffmpeg*.dll`(동영상용, 안 씀)을 지우고 `사용법.txt`를 넣어 압축한다.
 
