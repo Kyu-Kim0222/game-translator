@@ -46,7 +46,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
   <h1>게임 번역기</h1>
   <p>게임 화면의 영어를 읽어, 맥락을 살린 한국어로 그 자리에 덮어 보여 주는 무료 번역 프로그램</p>
   <p style="margin-top:2mm">제품 요구사항(PRD)과 기능 명세(SPEC)</p>
-  <div class="meta">작성: Kyu · 2026년 12월 9일 · v0.7.0 기준</div>
+  <div class="meta">작성: 김규헌 · 2026년 12월 9일 · v0.7.0 기준</div>
 </section>
 
 <!-- 2. 개요 + 서사 -->
@@ -98,12 +98,12 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
         <li>게임 파일을 건드리지 않아 Steam 무결성 검사·업데이트·모드에 영향이 없다.</li>
         <li><b>사용 요금 0원.</b> 유료 API·외부 서버 없이 PC 안에서만 동작한다.</li>
         <li>친구가 <b>zip 하나</b>를 받아 실행만 하면 쓸 수 있을 만큼 쉽다.</li>
-        <li>마인크래프트 모드팩(퀘스트·아이템·가이드북)을 특히 잘 번역한다.</li>
+        <li>퀘스트·아이템 설명·가이드북처럼 글이 많은 게임 화면을 특히 잘 번역한다.</li>
       </ul>
       <h1 style="margin-top:7mm">5. 대상 사용자</h1>
       <ul>
         <li>Windows + Steam으로 영어 게임을 하는 한국 게이머 (나와 친구들)</li>
-        <li>영어 퀘스트·가이드북이 많은 마인크래프트 모드팩 사용자</li>
+        <li>영어 퀘스트·설명·가이드북이 많은 게임(모드 게임 포함)을 하는 사용자</li>
         <li>Python 같은 개발 도구를 모르는 사람 — 설치 파일만 실행</li>
       </ul>
     </div>
@@ -140,7 +140,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
     <div class="card"><h3 style="margin-top:0">6.1 자동 번역</h3><p>화면이 바뀌고 잠깐 멈추면 알아서 번역. <span class="key">F9</span>로 바로 번역, <span class="key">Esc</span>로 멈춤. <span class="key">F7</span>로 영역을 고르면 그 안만 번역.</p></div>
     <div class="card"><h3 style="margin-top:0">6.2 맥락 번역</h3><p>게임 자동 인식(창 제목) → 게임 프로필의 <b>용어집·말투</b> + <b>앞 문장</b>을 같이 넘김. 같은 화자의 반말/존댓말이 이어진다.</p></div>
     <div class="card"><h3 style="margin-top:0">6.3 자연스러운 표시</h3><p>원문 자리를 원래 배경색으로 덮고 비슷한 글자색으로 씀. 가운데 정렬 유지, 그림(아이콘)은 가리지 않음. 클릭은 게임으로 통과.</p></div>
-    <div class="card"><h3 style="margin-top:0">6.4 모드팩 미리 번역</h3><p>모드팩 폴더를 고르면 모드 언어 파일을 <b>읽기만</b> 해서 미리 번역해 둠. 게임 중엔 즉시 표시("Nutrients: %s" 같은 빈칸 문장도).</p></div>
+    <div class="card"><h3 style="margin-top:0">6.4 모드 게임 미리 번역</h3><p>모드 게임(현재 마인크래프트 모드팩) 폴더를 고르면 언어 파일을 <b>읽기만</b> 해서 미리 번역해 둠. 게임 중엔 즉시 표시("Nutrients: %s" 같은 빈칸 문장도).</p></div>
   </div>
   <div class="foot"><span>게임 번역기 PRD</span><span>4</span></div>
 </section>
@@ -153,11 +153,11 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
     <div style="flex:0 0 92mm"><img class="shot" src="welcome.png" style="height:150mm;width:auto"></div>
     <div>
       <h3 style="margin-top:0">7.1 첫 실행 안내 창</h3>
-      <p>처음 실행하면 사용법(준비, 자동 번역, 단축키, 아이콘, 모드팩)을 한 화면에 보여 준다. 메뉴 "사용법 보기"로 다시 볼 수 있다.</p>
+      <p>처음 실행하면 사용법(준비, 자동 번역, 단축키, 아이콘, 모드 게임 미리 번역)을 한 화면에 보여 준다. 메뉴 "사용법 보기"로 다시 볼 수 있다.</p>
       <h3>7.2 작업 표시줄 아이콘</h3>
       <div style="display:flex;gap:5mm;align-items:center">
         <img src="icon_on.png" style="width:16mm"><img src="icon_off.png" style="width:16mm">
-        <p>파랑 = 켜짐, 회색 = 꺼짐. <b>왼쪽 클릭</b> 켜기/끄기, <b>오른쪽 클릭</b> 메뉴: 게임 고르기(자동/마인크래프트/…), 자동 번역, 영역, 모델 크기, 시작 방식, 모드팩 미리 번역, 문제 저장 폴더, 사용법, 끄기</p>
+        <p>파랑 = 켜짐, 회색 = 꺼짐. <b>왼쪽 클릭</b> 켜기/끄기, <b>오른쪽 클릭</b> 메뉴: 게임 고르기(자동 인식/게임별 프로필), 자동 번역, 영역, 모델 크기, 시작 방식, 모드 게임 미리 번역, 문제 저장 폴더, 사용법, 끄기</p>
       </div>
       <h3>7.3 단축키</h3>
       <table>
@@ -180,10 +180,10 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
 <section class="page">
   <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
   <h1>8. 성공 기준</h1>
-  <p class="note" style="margin-bottom:3mm">측정 환경: RTX 5060 노트북(그래픽 메모리 8GB), 마인크래프트 모드팩 화면 12장, 번역 모델 EXAONE 3.5 7.8B</p>
+  <p class="note" style="margin-bottom:3mm">측정 환경: RTX 5060 노트북(그래픽 메모리 8GB), 게임 화면 12장 (퀘스트 창·가이드북·툴팁), 번역 모델 EXAONE 3.5 7.8B</p>
   <table>
     <tr><th>기준</th><th style="width:45mm">목표</th><th style="width:55mm">현재 결과</th><th style="width:22mm">상태</th></tr>
-    <tr><td>OCR이 마인크래프트 화면의 원문을 제대로 읽는다</td><td>10장 중 8장 이상</td><td>실제 화면 149줄 중 148줄 (99%)</td><td><span class="tag">달성</span></td></tr>
+    <tr><td>OCR이 게임 화면의 원문을 제대로 읽는다</td><td>10장 중 8장 이상</td><td>실제 화면 149줄 중 148줄 (99%)</td><td><span class="tag">달성</span></td></tr>
     <tr><td>용어집에 있는 게임 용어가 항상 같은 번역어로 나온다</td><td>모두 지킴</td><td>용어집 시험 8/8</td><td><span class="tag">달성</span></td></tr>
     <tr><td>번역을 사람이 읽었을 때 뜻이 맞고 자연스럽다</td><td>90% 이상</td><td>문단 89개 중 약 79개 (약 89%)</td><td><span class="tag manual">개선 중</span></td></tr>
     <tr><td>처음 보는 화면의 번역 시간</td><td>3초 이내</td><td>평균 2.3초 (가장 긴 가이드북 5.6초)</td><td><span class="tag">평균 달성</span></td></tr>
@@ -222,7 +222,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <h2>9.1 개발 원칙</h2>
       <div class="card">
         <ul>
-          <li><b>게임 파일을 수정하지 않는다.</b> 게임·Steam·모드 폴더에 쓰지 않는다 (모드팩은 읽기만).</li>
+          <li><b>게임 파일을 수정하지 않는다.</b> 게임·Steam·모드 폴더에 쓰지 않는다 (모드 파일은 읽기만).</li>
           <li><b>게임 프로세스를 건드리지 않는다.</b> DLL 주입·메모리 읽기·훅 없이 화면 캡처만 → 안티치트 위험 최소.</li>
           <li><b>유료 API·외부 서버를 쓰지 않는다.</b> OCR과 번역 모두 PC 안에서.</li>
           <li>번역 창은 화면 캡처에서 제외해, 자기 번역을 다시 읽는 일이 없게 한다.</li>
@@ -230,7 +230,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
         </ul>
       </div>
       <h2 style="margin-top:6mm">9.2 구성</h2>
-      <p style="font-size:9.5pt">capture(캡처) · ocr(글자 읽기) · text_filter / paragraphs(거르기·문단) · translator / cache(번역·저장) · colors / overlay(표시) · watcher(화면 변화) · modpack / pretranslate(모드팩) · app(작업 표시줄·단축키)</p>
+      <p style="font-size:9.5pt">capture(캡처) · ocr(글자 읽기) · text_filter / paragraphs(거르기·문단) · translator / cache(번역·저장) · colors / overlay(표시) · watcher(화면 변화) · modpack / pretranslate(모드 게임 미리 번역) · app(작업 표시줄·단축키)</p>
     </div>
   </div>
   <div class="foot"><span>게임 번역기 SPEC</span><span>7</span></div>
@@ -258,7 +258,7 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
       <tr><th style="width:15mm">ID</th><th>기능</th><th style="width:18mm">검증</th></tr>
       <tr><td>FR-13</td><td>F10 문제 저장 (원본·번역 화면·결과, 인터넷 전송 없음)</td><td>E2E</td></tr>
       <tr><td>FR-14</td><td>Esc로 번역 중단·지우기</td><td>Integration</td></tr>
-      <tr><td>FR-15</td><td>모드팩 미리 번역 (읽기만, 중단 후 이어서, 빈칸 문장 매칭)</td><td>Unit</td></tr>
+      <tr><td>FR-15</td><td>모드 게임 미리 번역 (언어 파일 읽기만, 중단 후 이어서, 빈칸 문장 매칭)</td><td>Unit</td></tr>
       <tr><td>FR-16</td><td>F6·아이콘 클릭으로 번역 켜기/끄기</td><td>Integration</td></tr>
       <tr><td>FR-17</td><td>첫 실행 안내 창</td><td>E2E</td></tr>
       <tr><td>FR-18</td><td>브라우저 탭·주소창·북마크 줄 제외</td><td>Unit</td></tr>
@@ -297,8 +297,8 @@ img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
         <ul>
           <li><b>배포:</b> GitHub Releases에 zip으로 올림 (현재 v0.7.0). 친구는 zip을 받아 exe만 실행.</li>
           <li><b>개선 흐름:</b> 친구가 이상한 화면에서 <span class="key">F10</span> → 저장 폴더를 개발자에게 전달 → 시험 화면으로 넣고 규칙 수정 → 새 버전 배포.</li>
-          <li><b>남은 확인:</b> 빈 PC 첫 설치, 실제 모드팩 미리 번역 시간, Steam 무결성 검사 0개.</li>
-          <li><b>다음 기능 후보:</b> 용어 설명 툴팁, 움직이는 글자 따라가기, 번역 직접 고치기(용어집 자동 저장), 마인크래프트 한국어 리소스팩 생성.</li>
+          <li><b>남은 확인:</b> 빈 PC 첫 설치, 실제 모드 게임 미리 번역 시간, Steam 무결성 검사 0개.</li>
+          <li><b>다음 기능 후보:</b> 용어 설명 툴팁, 움직이는 글자 따라가기, 번역 직접 고치기(용어집 자동 저장), 모드 게임용 한국어 언어 팩 만들기.</li>
         </ul>
       </div>
       <h2 style="margin-top:6mm">저장소</h2>
