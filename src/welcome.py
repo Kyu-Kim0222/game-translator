@@ -1,25 +1,28 @@
 """FR-17: 처음 실행할 때 이 프로그램을 어떻게 쓰는지 알려 주는 안내 창. 메뉴 "사용법 보기"로 다시 볼 수 있다.
 
-"뭐라노?" 비둘기 테마: 연보라 배경, 진한 갈색 테두리의 크림색 카드, 노란 키보드 키 모양 단축키.
+"뭐라노?" 비둘기 아이콘과 같은 테마: 보라→연보라 그라데이션 배경, 진한 갈색 굵은 테두리의 흰 말풍선 카드,
+노란 키보드 키 모양 단축키, 노란 시작 버튼.
 """
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from src import icons
 
-INK, CREAM, LAVENDER, PURPLE, YELLOW = "#2A1113", "#FFF8F0", "#E9DBFF", "#B98CF5", "#FFD966"
+# 아이콘 그림에서 뽑은 색
+INK, BUBBLE, BG_TOP, BG_BOTTOM, YELLOW, PIGEON = "#3D1D1E", "#FFFEFB", "#DBA0FE", "#C2B5FB", "#FFD54F", "#A39DBF"
 STYLE = f"""
-QDialog {{ background: {LAVENDER}; }}
-QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 14px; }}
-QLabel#title {{ font-size: 30px; font-weight: 800; color: {INK}; }}
-QLabel#subtitle {{ font-size: 14px; color: #5A4A66; }}
-QLabel#cardTitle {{ font-size: 16px; font-weight: 800; color: {INK}; }}
-QLabel#key {{ background: {YELLOW}; border: 2px solid {INK}; border-bottom: 4px solid {INK};
-             border-radius: 8px; font-weight: 800; color: {INK}; }}
-QFrame#card {{ background: {CREAM}; border: 2px solid {INK}; border-radius: 18px; }}
-QPushButton {{ background: {PURPLE}; color: {INK}; border: 2px solid {INK}; border-bottom: 4px solid {INK};
-              border-radius: 14px; padding: 12px; font-family: 'Malgun Gothic'; font-size: 16px; font-weight: 800; }}
-QPushButton:hover {{ background: #A877F0; }}
+QDialog {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {BG_TOP}, stop:1 {BG_BOTTOM}); }}
+QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 14px; background: transparent; }}
+QLabel#title {{ font-size: 34px; font-weight: 900; color: {INK}; }}
+QLabel#subtitle {{ font-size: 13px; color: {INK}; background: {BUBBLE}; border: 2.5px solid {INK};
+                  border-radius: 16px; padding: 8px 12px; }}
+QLabel#cardTitle {{ font-size: 16px; font-weight: 900; color: {INK}; }}
+QLabel#key {{ background: {YELLOW}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
+             border-radius: 9px; font-weight: 900; color: {INK}; }}
+QFrame#card {{ background: {BUBBLE}; border: 2.5px solid {INK}; border-radius: 20px; }}
+QPushButton {{ background: {YELLOW}; color: {INK}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
+              border-radius: 16px; padding: 12px; font-family: 'Malgun Gothic'; font-size: 17px; font-weight: 900; }}
+QPushButton:hover {{ background: #FFC928; }}
 """
 
 SHORTCUTS = [
@@ -60,7 +63,7 @@ class Welcome(QDialog):
 
         header = QHBoxLayout()
         logo = QLabel()
-        logo.setPixmap(icons.pixmap(84))
+        logo.setPixmap(icons.pixmap(110))
         titles = QVBoxLayout()
         titles.addWidget(QLabel("뭐라노?", objectName="title"))
         titles.addWidget(_text("영어 몰라도 괜찮아요! 게임 화면의 영어를 읽어서, 그 자리에 한국어로 덮어 보여 줘요.<br>"
@@ -75,10 +78,10 @@ class Welcome(QDialog):
         for row, (key, desc) in enumerate(SHORTCUTS):
             cap = QLabel(key, objectName="key")
             cap.setAlignment(Qt.AlignCenter)
-            cap.setFixedSize(58, 34)
+            cap.setFixedSize(60, 36)
             keys.addWidget(cap, row, 0, Qt.AlignLeft | Qt.AlignVCenter)
             keys.addWidget(_text(desc), row, 1, Qt.AlignVCenter)
-            keys.setRowMinimumHeight(row, 40)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
+            keys.setRowMinimumHeight(row, 46)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
         keys.setColumnStretch(1, 1)
 
         layout = QVBoxLayout(self)
