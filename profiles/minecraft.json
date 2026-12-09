@@ -32,7 +32,10 @@
     "end portal": "엔드 차원문",
     "iron ingot": "철 주괴",
     "gold ingot": "금 주괴",
-    "diminishing returns": "효과 감소"
+    "diminishing returns": "효과 감소",
+    "logs": "원목",
+    "log": "원목",
+    "planks": "판자"
   },
   "examples": [
     {

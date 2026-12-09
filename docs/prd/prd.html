@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>게임 번역기 — 제품 요구사항과 기능 명세</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Malgun Gothic', sans-serif; color: #22252E; background: #fff; }
+.page { width: 297mm; height: 210mm; padding: 14mm 18mm 12mm; position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.foot { position: absolute; bottom: 7mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: #9AA0AE; }
+.part { font-size: 10pt; font-weight: 700; color: #4F7BFF; letter-spacing: .5px; margin-bottom: 2mm; }
+h1 { font-size: 21pt; margin: 0 0 4mm; }
+h2 { font-size: 15pt; margin: 0 0 3mm; }
+h3 { font-size: 12pt; margin: 4mm 0 2mm; color: #3B5BDB; }
+p, li { font-size: 10.5pt; line-height: 1.6; margin: 0; }
+ul { margin: 1mm 0 0; padding-left: 5mm; }
+.cols { display: flex; gap: 8mm; }
+.cols > div { flex: 1; }
+.card { background: #F5F6FA; border: 1px solid #E6E8EF; border-radius: 10px; padding: 4mm 5mm; }
+.flow { display: flex; align-items: center; gap: 2mm; margin: 3mm 0; flex-wrap: nowrap; }
+.step { background: #fff; border: 2px solid #4F7BFF; border-radius: 10px; padding: 2.5mm 3mm; text-align: center; font-size: 9.5pt; font-weight: 700; min-width: 27mm; }
+.step small { display: block; font-weight: 400; color: #6B7080; font-size: 8pt; margin-top: 1mm; }
+.arrow { color: #4F7BFF; font-weight: 700; font-size: 14pt; }
+.note { font-size: 9pt; color: #6B7080; margin-top: 1.5mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+th { background: #EEF2FF; color: #3B5BDB; text-align: left; padding: 1.8mm 2.5mm; border-bottom: 2px solid #C9D6FF; }
+td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #E6E8EF; vertical-align: top; }
+.key { display: inline-block; min-width: 10mm; text-align: center; background: #fff; border: 1px solid #D5D9E2; border-bottom: 3px solid #C3C8D4; border-radius: 5px; padding: .5mm 2mm; font-weight: 700; color: #3B5BDB; font-size: 9pt; }
+.tag { display: inline-block; font-size: 8pt; padding: .3mm 2mm; border-radius: 8px; background: #E7F5EE; color: #0CA678; font-weight: 700; }
+.tag.manual { background: #FFF4E6; color: #E8590C; }
+.big { font-size: 26pt; font-weight: 800; color: #4F7BFF; }
+img.shot { width: 100%; border-radius: 8px; border: 1px solid #E6E8EF; }
+.cover { background: linear-gradient(135deg, #4F7BFF, #7B5CFF); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 30mm; }
+.cover h1 { font-size: 34pt; margin: 6mm 0 3mm; }
+.cover p { font-size: 14pt; opacity: .95; }
+.cover .meta { margin-top: 14mm; font-size: 11pt; opacity: .85; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="page cover">
+  <img src="icon_on.png" style="width:30mm;height:30mm">
+  <h1>게임 번역기</h1>
+  <p>게임 화면의 영어를 읽어, 맥락을 살린 한국어로 그 자리에 덮어 보여 주는 무료 번역 프로그램</p>
+  <p style="margin-top:2mm">제품 요구사항(PRD)과 기능 명세(SPEC)</p>
+  <div class="meta">작성: Kyu · 2026년 12월 9일 · v0.7.0 기준</div>
+</section>
+
+<!-- 2. 개요 + 서사 -->
+<section class="page">
+  <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
+  <h1>1. 프로젝트 개요</h1>
+  <p>Windows에서 게임을 하는 동안, 화면에 보이는 <b>영어</b>를 읽어서 <b>게임 맥락에 맞는 한국어</b>로 번역하고, 원문이 있던 자리에 원래 배경색·글자색으로 덮어 보여 준다.
+  번역과 글자 인식은 모두 <b>내 PC 안에서 무료</b>로 돌아가며, 게임 파일은 전혀 건드리지 않는다.</p>
+  <div class="flow">
+    <div class="step">화면이 바뀜<small>또는 F9</small></div><span class="arrow">›</span>
+    <div class="step">게임 창 캡처<small>화면 픽셀만</small></div><span class="arrow">›</span>
+    <div class="step">글자 읽기<small>OCR · 0.24초</small></div><span class="arrow">›</span>
+    <div class="step">거르기·문단 묶기<small>한국어·숫자 제외</small></div><span class="arrow">›</span>
+    <div class="step">맥락 번역<small>로컬 AI 모델</small></div><span class="arrow">›</span>
+    <div class="step">원문 위에 덮기<small>배경색 맞춤</small></div>
+  </div>
+  <p class="note">한 번의 흐름. 한 번 번역한 문장은 저장해 두었다가 다음부터 0.24초 안에 바로 보여 준다.</p>
+
+  <h1 style="margin-top:7mm">2. 만든 이유 (서사)</h1>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">문제</h3>
+      <p>친구들과 게임을 하는데, 재미있는 게임 중 <b>한국어 번역이 없는 게임</b>이 너무 많았다.
+      퀘스트·아이템 설명·가이드북을 이해하지 못하니 <b>몰입이 깨지고</b>, 게임에 어떤 기능이 있는지도 몰라서 게임하는 것 자체가 어려웠다.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">기존 방법의 한계</h3>
+      <p>화면을 찍어 번역기에 붙여 넣으면 <b>문장마다 따로 번역</b>해서 같은 게임 용어가 매번 다르게 나오고(chest → "가슴"), 대사의 말투도 오락가락한다.
+      게임 파일을 고치는 한글 패치는 업데이트하면 사라지고, 온라인 게임에서는 제재 위험이 있다.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">해결</h3>
+      <p>화면만 보고 번역하는 <b>오버레이 방식</b>으로 게임 파일을 건드리지 않고, 게임별 <b>용어집·말투·앞 문장</b>을 함께 넘겨 "무지성 번역"이 아닌 <b>맥락 번역</b>을 한다.
+      돈이 드는 번역 서비스 없이 PC 안의 무료 모델로 돌린다.</p>
+    </div>
+  </div>
+  <div class="foot"><span>게임 번역기 PRD</span><span>2</span></div>
+</section>
+
+<!-- 3. 목표 / 비목표 / 사용자 -->
+<section class="page">
+  <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
+  <div class="cols">
+    <div>
+      <h1>3. 목표</h1>
+      <ul>
+        <li>게임 화면의 영어를 <b>원문 자리에 자연스럽게</b> 한국어로 보여 준다.</li>
+        <li>게임 이름·장르·<b>용어집</b>·<b>앞 문장</b>을 반영해 용어와 말투가 일관된 번역을 한다.</li>
+        <li>게임 파일을 건드리지 않아 Steam 무결성 검사·업데이트·모드에 영향이 없다.</li>
+        <li><b>사용 요금 0원.</b> 유료 API·외부 서버 없이 PC 안에서만 동작한다.</li>
+        <li>친구가 <b>zip 하나</b>를 받아 실행만 하면 쓸 수 있을 만큼 쉽다.</li>
+        <li>마인크래프트 모드팩(퀘스트·아이템·가이드북)을 특히 잘 번역한다.</li>
+      </ul>
+      <h1 style="margin-top:7mm">5. 대상 사용자</h1>
+      <ul>
+        <li>Windows + Steam으로 영어 게임을 하는 한국 게이머 (나와 친구들)</li>
+        <li>영어 퀘스트·가이드북이 많은 마인크래프트 모드팩 사용자</li>
+        <li>Python 같은 개발 도구를 모르는 사람 — 설치 파일만 실행</li>
+      </ul>
+    </div>
+    <div>
+      <h1>4. 비목표</h1>
+      <p>이번 범위에서는 다음을 하지 않는다.</p>
+      <ul>
+        <li>게임 파일 수정, 한글 폰트 주입, 게임 프로세스 메모리 읽기·DLL 주입</li>
+        <li>유료 번역 API 사용, 화면 이미지를 인터넷으로 보내기</li>
+        <li>영어 외 원문 언어 (일본어·중국어 등)</li>
+        <li>음성 대사 번역 (자막 없는 음성)</li>
+        <li>Windows 외 OS, 콘솔, 모바일</li>
+        <li>전체화면 독점 모드 지원 (창 모드·테두리 없는 창 모드만)</li>
+        <li>번역을 모아 공유하는 서버·커뮤니티 기능</li>
+      </ul>
+      <div class="card" style="margin-top:6mm">
+        <p><b>왜 게임 파일을 안 건드리나?</b> 파일 패치는 업데이트 때마다 사라지고, 안티치트가 있는 온라인 게임은 제재 위험이 있다.
+        화면만 읽는 방식은 어떤 게임에서든 같은 방법으로 동작하고 위험이 가장 낮다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>게임 번역기 PRD</span><span>3</span></div>
+</section>
+
+<!-- 4. 핵심 기능 -->
+<section class="page">
+  <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
+  <h1>6. 핵심 기능</h1>
+  <div class="cols">
+    <div><img class="shot" src="mock_quest.png"><p class="note">번역 전 (예시용으로 직접 그린 퀘스트 창)</p></div>
+    <div><img class="shot" src="mock_quest_ko.png"><p class="note">번역 후 — 원래 배경색·글자색으로 덮고, 용어집대로 log → "원목", planks → "판자"</p></div>
+  </div>
+  <div class="cols" style="margin-top:4mm">
+    <div class="card"><h3 style="margin-top:0">6.1 자동 번역</h3><p>화면이 바뀌고 잠깐 멈추면 알아서 번역. <span class="key">F9</span>로 바로 번역, <span class="key">Esc</span>로 멈춤. <span class="key">F7</span>로 영역을 고르면 그 안만 번역.</p></div>
+    <div class="card"><h3 style="margin-top:0">6.2 맥락 번역</h3><p>게임 자동 인식(창 제목) → 게임 프로필의 <b>용어집·말투</b> + <b>앞 문장</b>을 같이 넘김. 같은 화자의 반말/존댓말이 이어진다.</p></div>
+    <div class="card"><h3 style="margin-top:0">6.3 자연스러운 표시</h3><p>원문 자리를 원래 배경색으로 덮고 비슷한 글자색으로 씀. 가운데 정렬 유지, 그림(아이콘)은 가리지 않음. 클릭은 게임으로 통과.</p></div>
+    <div class="card"><h3 style="margin-top:0">6.4 모드팩 미리 번역</h3><p>모드팩 폴더를 고르면 모드 언어 파일을 <b>읽기만</b> 해서 미리 번역해 둠. 게임 중엔 즉시 표시("Nutrients: %s" 같은 빈칸 문장도).</p></div>
+  </div>
+  <div class="foot"><span>게임 번역기 PRD</span><span>4</span></div>
+</section>
+
+<!-- 5. 주요 화면 -->
+<section class="page">
+  <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
+  <h1>7. 주요 화면</h1>
+  <div class="cols">
+    <div style="flex:0 0 92mm"><img class="shot" src="welcome.png" style="height:150mm;width:auto"></div>
+    <div>
+      <h3 style="margin-top:0">7.1 첫 실행 안내 창</h3>
+      <p>처음 실행하면 사용법(준비, 자동 번역, 단축키, 아이콘, 모드팩)을 한 화면에 보여 준다. 메뉴 "사용법 보기"로 다시 볼 수 있다.</p>
+      <h3>7.2 작업 표시줄 아이콘</h3>
+      <div style="display:flex;gap:5mm;align-items:center">
+        <img src="icon_on.png" style="width:16mm"><img src="icon_off.png" style="width:16mm">
+        <p>파랑 = 켜짐, 회색 = 꺼짐. <b>왼쪽 클릭</b> 켜기/끄기, <b>오른쪽 클릭</b> 메뉴: 게임 고르기(자동/마인크래프트/…), 자동 번역, 영역, 모델 크기, 시작 방식, 모드팩 미리 번역, 문제 저장 폴더, 사용법, 끄기</p>
+      </div>
+      <h3>7.3 단축키</h3>
+      <table>
+        <tr><th style="width:18mm">키</th><th>동작</th></tr>
+        <tr><td><span class="key">F6</span></td><td>번역 켜기 / 끄기</td></tr>
+        <tr><td><span class="key">F9</span></td><td>지금 화면 번역 · 한 번 더 누르면 지우기</td></tr>
+        <tr><td><span class="key">F7</span></td><td>번역할 영역을 마우스로 고르기 · 한 번 더 누르면 전체 화면</td></tr>
+        <tr><td><span class="key">F8</span></td><td>누르고 있는 동안 원래 영어 보기</td></tr>
+        <tr><td><span class="key">Esc</span></td><td>번역 멈추고 지우기 (게임에도 Esc가 그대로 전달됨)</td></tr>
+        <tr><td><span class="key">F10</span></td><td>번역이 이상한 화면을 문서 폴더에 저장 → 개발자에게 전달</td></tr>
+      </table>
+      <h3>7.4 처음 설치</h3>
+      <p>zip을 풀고 exe 실행 → 번역 엔진(Ollama)이 없으면 "설치할까요?" → 그래픽카드에 맞는 모델을 진행 막대와 함께 자동 다운로드.</p>
+    </div>
+  </div>
+  <div class="foot"><span>게임 번역기 PRD</span><span>5</span></div>
+</section>
+
+<!-- 6. 성공 기준 -->
+<section class="page">
+  <div class="part">PART 1 · 제품 요구사항 (PRD)</div>
+  <h1>8. 성공 기준</h1>
+  <p class="note" style="margin-bottom:3mm">측정 환경: RTX 5060 노트북(그래픽 메모리 8GB), 마인크래프트 모드팩 화면 12장, 번역 모델 EXAONE 3.5 7.8B</p>
+  <table>
+    <tr><th>기준</th><th style="width:45mm">목표</th><th style="width:55mm">현재 결과</th><th style="width:22mm">상태</th></tr>
+    <tr><td>OCR이 마인크래프트 화면의 원문을 제대로 읽는다</td><td>10장 중 8장 이상</td><td>실제 화면 149줄 중 148줄 (99%)</td><td><span class="tag">달성</span></td></tr>
+    <tr><td>용어집에 있는 게임 용어가 항상 같은 번역어로 나온다</td><td>모두 지킴</td><td>용어집 시험 8/8</td><td><span class="tag">달성</span></td></tr>
+    <tr><td>번역을 사람이 읽었을 때 뜻이 맞고 자연스럽다</td><td>90% 이상</td><td>문단 89개 중 약 79개 (약 89%)</td><td><span class="tag manual">개선 중</span></td></tr>
+    <tr><td>처음 보는 화면의 번역 시간</td><td>3초 이내</td><td>평균 2.3초 (가장 긴 가이드북 5.6초)</td><td><span class="tag">평균 달성</span></td></tr>
+    <tr><td>한 번 본 화면의 번역 시간</td><td>0.5초 이내</td><td>0.24초</td><td><span class="tag">달성</span></td></tr>
+    <tr><td>번역 중 PC 밖으로 나가는 연결</td><td>0회</td><td>0회 (localhost만 사용)</td><td><span class="tag">달성</span></td></tr>
+    <tr><td>사용 후 Steam "게임 파일 무결성 확인"에서 바뀐 파일</td><td>0개</td><td>게임 폴더에 쓰지 않도록 설계, 실측 예정</td><td><span class="tag manual">확인 예정</span></td></tr>
+    <tr><td>Python이 없는 PC에서 zip만으로 설치부터 첫 번역까지</td><td>성공</td><td>Ollama가 있던 다른 PC에서 성공, 빈 PC는 확인 예정</td><td><span class="tag manual">확인 예정</span></td></tr>
+  </table>
+  <h1 style="margin-top:7mm">열린 질문</h1>
+  <ul>
+    <li>움직이는 글자(자막·스크롤) 따라가기 모드 — 그래픽카드 부담 때문에 보류</li>
+    <li>게임 용어에 마우스를 올리면 설명 띄우기 — 프로필 용어집에 설명이 있는 단어만 대상으로 할지 결정 필요</li>
+  </ul>
+  <div class="foot"><span>게임 번역기 PRD</span><span>6</span></div>
+</section>
+
+<!-- 7. 기술 환경 -->
+<section class="page">
+  <div class="part">PART 2 · 기능 명세 (SPEC)</div>
+  <h1>9. 기술 환경</h1>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th style="width:32mm">항목</th><th>기술</th><th>고른 이유</th></tr>
+        <tr><td>언어</td><td>Python 3.11</td><td>OCR·화면 캡처·화면 표시 라이브러리가 모두 있고 빨리 만들 수 있음</td></tr>
+        <tr><td>화면 캡처</td><td>mss</td><td>화면 픽셀만 복사 (게임 무접촉)</td></tr>
+        <tr><td>글자 인식</td><td>RapidOCR + DirectML</td><td>Windows 내장 OCR 67% vs 99%, 그래픽카드로 0.24초</td></tr>
+        <tr><td>번역</td><td>Ollama + EXAONE 3.5 7.8B</td><td>무료·오프라인, 한국어에 강하고 용어집을 가장 잘 따름</td></tr>
+        <tr><td>화면 표시</td><td>PySide6 (Qt)</td><td>투명·항상 위·클릭 통과 창, 작업 표시줄 아이콘</td></tr>
+        <tr><td>저장</td><td>JSON 프로필 + SQLite 캐시</td><td>게임별 용어집, 번역 재사용</td></tr>
+        <tr><td>배포</td><td>PyInstaller → zip, GitHub Releases</td><td>Python 없이 exe 실행</td></tr>
+      </table>
+      <p class="note">모델 크기는 그래픽 메모리를 보고 추천: 작게 2.4B(1.6GB) / 보통 7.8B(5GB) / 크게 32B(19GB, 24GB 이상 PC)</p>
+    </div>
+    <div>
+      <h2>9.1 개발 원칙</h2>
+      <div class="card">
+        <ul>
+          <li><b>게임 파일을 수정하지 않는다.</b> 게임·Steam·모드 폴더에 쓰지 않는다 (모드팩은 읽기만).</li>
+          <li><b>게임 프로세스를 건드리지 않는다.</b> DLL 주입·메모리 읽기·훅 없이 화면 캡처만 → 안티치트 위험 최소.</li>
+          <li><b>유료 API·외부 서버를 쓰지 않는다.</b> OCR과 번역 모두 PC 안에서.</li>
+          <li>번역 창은 화면 캡처에서 제외해, 자기 번역을 다시 읽는 일이 없게 한다.</li>
+          <li>SDD 방식: spec → plan → tasks 순서로 문서를 먼저 고치고 코드를 고친다. 각 작업은 "검증" 기준을 통과해야 끝난다.</li>
+        </ul>
+      </div>
+      <h2 style="margin-top:6mm">9.2 구성</h2>
+      <p style="font-size:9.5pt">capture(캡처) · ocr(글자 읽기) · text_filter / paragraphs(거르기·문단) · translator / cache(번역·저장) · colors / overlay(표시) · watcher(화면 변화) · modpack / pretranslate(모드팩) · app(작업 표시줄·단축키)</p>
+    </div>
+  </div>
+  <div class="foot"><span>게임 번역기 SPEC</span><span>7</span></div>
+</section>
+
+<!-- 8. 기능 요구사항 -->
+<section class="page">
+  <div class="part">PART 2 · 기능 명세 (SPEC)</div>
+  <h1>10. 기능 요구사항 (FR)</h1>
+  <div class="cols">
+    <table>
+      <tr><th style="width:15mm">ID</th><th>기능</th><th style="width:18mm">검증</th></tr>
+      <tr><td>FR-1</td><td>화면이 바뀐 뒤 멈추면 자동 번역 (정지 화면 0회, 바뀌면 1회)</td><td>Integration</td></tr>
+      <tr><td>FR-2</td><td>캡처에서 글자와 위치 읽기, 줄 끝 아이콘은 제외</td><td>Unit</td></tr>
+      <tr><td>FR-3</td><td>한국어·숫자만 있는 줄은 번역하지 않음</td><td>Unit</td></tr>
+      <tr><td>FR-4</td><td>게임 프로필(이름·장르·말투·용어집)을 번역에 포함</td><td>Unit</td></tr>
+      <tr><td>FR-5</td><td>앞 화면의 번역·같은 화면 앞 문단을 맥락으로 포함</td><td>Unit</td></tr>
+      <tr><td>FR-6</td><td>원문 위치에 배경색 상자로 덮고 한국어 표시</td><td>E2E</td></tr>
+      <tr><td>FR-6a</td><td>F8을 누르는 동안 원문 보기</td><td>E2E</td></tr>
+      <tr><td>FR-7</td><td>같은 원문은 저장해 두고 재사용 (0.5초 이내)</td><td>Unit</td></tr>
+      <tr><td>FR-9</td><td>F7 영역 선택 번역, 다시 누르면 해제</td><td>Integration</td></tr>
+      <tr><td>FR-11</td><td>시작 방식: 직접 / 컴퓨터 켤 때 / Steam 켤 때</td><td>Integration</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:15mm">ID</th><th>기능</th><th style="width:18mm">검증</th></tr>
+      <tr><td>FR-13</td><td>F10 문제 저장 (원본·번역 화면·결과, 인터넷 전송 없음)</td><td>E2E</td></tr>
+      <tr><td>FR-14</td><td>Esc로 번역 중단·지우기</td><td>Integration</td></tr>
+      <tr><td>FR-15</td><td>모드팩 미리 번역 (읽기만, 중단 후 이어서, 빈칸 문장 매칭)</td><td>Unit</td></tr>
+      <tr><td>FR-16</td><td>F6·아이콘 클릭으로 번역 켜기/끄기</td><td>Integration</td></tr>
+      <tr><td>FR-17</td><td>첫 실행 안내 창</td><td>E2E</td></tr>
+      <tr><td>FR-18</td><td>브라우저 탭·주소창·북마크 줄 제외</td><td>Unit</td></tr>
+      <tr><td>NFR-2</td><td>번역 3초 이내, 저장된 문장 0.5초 이내</td><td>측정</td></tr>
+      <tr><td>NFR-3</td><td>사용 요금 0원, 외부 연결 0회</td><td>Unit</td></tr>
+      <tr><td>NFR-6</td><td>그래픽 메모리를 보고 모델 크기 추천·교체</td><td>Integration</td></tr>
+      <tr><td>NFR-7</td><td>zip 하나로 설치, Ollama·모델 자동 설치</td><td>수동</td></tr>
+    </table>
+  </div>
+  <p class="note" style="margin-top:3mm">번역 규칙(프롬프트): 의역 우선 · OCR 오타를 문맥으로 바로잡기 · 짧은 버튼은 짧게 · 고유명사·코드·자리표시(%s)는 그대로 · 용어집 단어를 빠뜨리면 원문 옆에 번역어를 붙여 한 번 더 번역 · 원문보다 훨씬 긴 결과(모델의 설명)는 표시하지 않음</p>
+  <div class="foot"><span>게임 번역기 SPEC</span><span>8</span></div>
+</section>
+
+<!-- 9. 테스트 / 이후 -->
+<section class="page">
+  <div class="part">PART 2 · 기능 명세 (SPEC)</div>
+  <div class="cols">
+    <div>
+      <h1>11. 테스트 명세</h1>
+      <table>
+        <tr><th>시험</th><th>확인하는 것</th></tr>
+        <tr><td>test_ocr</td><td>합성·실제 화면에서 원문을 90% 이상 비슷하게 읽는가</td></tr>
+        <tr><td>test_text_filter</td><td>한국어·숫자·OCR 부스러기를 번역 대상에서 빼는가</td></tr>
+        <tr><td>test_paragraphs</td><td>잘린 줄은 묶고, 제목·메뉴·목록은 따로 두는가</td></tr>
+        <tr><td>test_translator</td><td>문장 번역, PC 밖으로 나간 연결 0회</td></tr>
+        <tr><td>test_profile_translation</td><td>용어집 단어가 번역에 그대로 쓰이는가 (8/8)</td></tr>
+        <tr><td>test_context</td><td>같은 화자의 반말이 존댓말로 바뀌지 않는가</td></tr>
+        <tr><td>test_cache</td><td>두 번째 같은 문장은 모델 호출 0회, 0.5초 이내</td></tr>
+        <tr><td>test_modpack</td><td>모드 파일을 바꾸지 않고, 미리 번역·빈칸 문장을 찾아 쓰는가</td></tr>
+      </table>
+      <p class="note">테스트 이미지는 직접 만든 합성 이미지 + 실제 화면. 번역 품질은 결과표(review)를 사람이 읽고 판단한다.</p>
+    </div>
+    <div>
+      <h1>12. 이후 계획</h1>
+      <div class="card">
+        <ul>
+          <li><b>배포:</b> GitHub Releases에 zip으로 올림 (현재 v0.7.0). 친구는 zip을 받아 exe만 실행.</li>
+          <li><b>개선 흐름:</b> 친구가 이상한 화면에서 <span class="key">F10</span> → 저장 폴더를 개발자에게 전달 → 시험 화면으로 넣고 규칙 수정 → 새 버전 배포.</li>
+          <li><b>남은 확인:</b> 빈 PC 첫 설치, 실제 모드팩 미리 번역 시간, Steam 무결성 검사 0개.</li>
+          <li><b>다음 기능 후보:</b> 용어 설명 툴팁, 움직이는 글자 따라가기, 번역 직접 고치기(용어집 자동 저장), 마인크래프트 한국어 리소스팩 생성.</li>
+        </ul>
+      </div>
+      <h2 style="margin-top:6mm">저장소</h2>
+      <p>github.com/Kyu-Kim0222/game-translator</p>
+    </div>
+  </div>
+  <div class="foot"><span>게임 번역기 SPEC</span><span>9</span></div>
+</section>
+
+</body>
+</html>
