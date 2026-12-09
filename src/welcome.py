@@ -4,7 +4,9 @@
 노란 키보드 키 모양 단축키, 노란 시작 버튼.
 """
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+                               QVBoxLayout, QWidget)
 
 from src import icons
 
@@ -12,18 +14,25 @@ from src import icons
 INK, BUBBLE, BG_TOP, BG_BOTTOM, YELLOW, PIGEON = "#3D1D1E", "#FFFEFB", "#DBA0FE", "#C2B5FB", "#FFD54F", "#A39DBF"
 STYLE = f"""
 QDialog {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {BG_TOP}, stop:1 {BG_BOTTOM}); }}
-QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 14px; background: transparent; }}
-QLabel#title {{ font-size: 34px; font-weight: 900; color: {INK}; }}
-QLabel#subtitle {{ font-size: 13px; color: {INK}; background: {BUBBLE}; border: 2.5px solid {INK};
+QLabel {{ color: {INK}; font-family: 'Malgun Gothic'; font-size: 16px; background: transparent; }}
+QLabel#title {{ font-size: 40px; font-weight: 900; color: {INK}; }}
+QLabel#subtitle {{ font-size: 15px; color: {INK}; background: {BUBBLE}; border: 2.5px solid {INK};
                   border-radius: 16px; padding: 8px 12px; }}
-QLabel#cardTitle {{ font-size: 16px; font-weight: 900; color: {INK}; }}
+QLabel#cardTitle {{ font-size: 19px; font-weight: 900; color: {INK}; }}
 QLabel#key {{ background: {YELLOW}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
-             border-radius: 9px; font-weight: 900; color: {INK}; }}
+             border-radius: 9px; font-size: 16px; font-weight: 900; color: {INK}; }}
 QFrame#card {{ background: {BUBBLE}; border: 2.5px solid {INK}; border-radius: 20px; }}
 QPushButton {{ background: {YELLOW}; color: {INK}; border: 2.5px solid {INK}; border-bottom: 5px solid {INK};
-              border-radius: 16px; padding: 12px; font-family: 'Malgun Gothic'; font-size: 17px; font-weight: 900; }}
+              border-radius: 16px; padding: 14px; font-family: 'Malgun Gothic'; font-size: 19px; font-weight: 900; }}
 QPushButton:hover {{ background: #FFC928; }}
+QScrollArea, QWidget#content {{ background: transparent; border: none; }}
 """
+WIDTH = 720  # 안내 창 폭 (처음 그림 화면도 같은 폭)
+
+def max_height():
+    """창 높이는 화면(작업 표시줄 뺀 영역)의 90%까지만."""
+    return int(QGuiApplication.primaryScreen().availableGeometry().height() * 0.9)
+
 
 SHORTCUTS = [
     ("F6", "번역 켜기 / 끄기"),
@@ -59,11 +68,10 @@ class Welcome(QDialog):
         self.setWindowTitle("뭐라노? 사용법")
         self.setWindowIcon(icons.icon())
         self.setStyleSheet(STYLE)
-        self.setMinimumWidth(640)
 
         header = QHBoxLayout()
         logo = QLabel()
-        logo.setPixmap(icons.pixmap(110))
+        logo.setPixmap(icons.pixmap(124))
         titles = QVBoxLayout()
         titles.addWidget(QLabel("뭐라노?", objectName="title"))
         titles.addWidget(_text("영어 몰라도 괜찮아요! 게임 화면의 영어를 읽어서, 그 자리에 한국어로 덮어 보여 줘요.<br>"
@@ -74,18 +82,20 @@ class Welcome(QDialog):
 
         keys = QGridLayout()
         keys.setHorizontalSpacing(12)
-        keys.setVerticalSpacing(10)
+        keys.setVerticalSpacing(4)
         for row, (key, desc) in enumerate(SHORTCUTS):
             cap = QLabel(key, objectName="key")
             cap.setAlignment(Qt.AlignCenter)
-            cap.setFixedSize(60, 36)
+            cap.setFixedSize(68, 40)
             keys.addWidget(cap, row, 0, Qt.AlignLeft | Qt.AlignVCenter)
             keys.addWidget(_text(desc), row, 1, Qt.AlignVCenter)
-            keys.setRowMinimumHeight(row, 46)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
+            keys.setRowMinimumHeight(row, 48)  # 키 모양(테두리 포함)이 위아래로 겹치지 않게
         keys.setColumnStretch(1, 1)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 22, 24, 22)
+        # 내용은 스크롤 영역 안에: 화면이 작은 PC(예: 1080p)에서도 창이 화면 밖으로 넘치지 않게
+        content = QWidget(objectName="content")
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(24, 22, 24, 8)
         layout.setSpacing(14)
         layout.addLayout(header)
         layout.addWidget(_card("① 시작하기", _text(
@@ -102,4 +112,21 @@ class Welcome(QDialog):
         start = QPushButton("알겠어요, 시작!")
         start.setCursor(Qt.PointingHandCursor)
         start.clicked.connect(self.accept)
-        layout.addWidget(start)
+
+        scroll = QScrollArea()
+        scroll.setWidget(content)
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        bottom = QVBoxLayout()
+        bottom.setContentsMargins(24, 6, 24, 20)
+        bottom.addWidget(start)
+        outer.addLayout(bottom)
+
+        layout.addStretch(1)  # 창이 내용보다 크면 남는 공간은 맨 아래로
+        content.setFixedWidth(WIDTH)
+        # 글이 줄바꿈된 뒤의 실제 높이 (sizeHint는 줄바꿈 전 기준이라 너무 크게 나온다)
+        need = layout.totalHeightForWidth(WIDTH) + start.sizeHint().height() + 44
+        self.resize(WIDTH + 2, min(need, max_height()))

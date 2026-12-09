@@ -12,9 +12,9 @@ from PySide6.QtGui import QPainter, QPixmap
 from PySide6.QtWidgets import QDialog
 
 from src import icons
+from src.welcome import WIDTH, max_height
 
 IMAGE = Path(__file__).parent.parent / "assets" / "intro.png"
-WIDTH = 640  # 사용법 안내 창과 같은 폭
 # 그림 원본(768×1279) 안의 버튼 위치
 NEXT = QRect(239, 1121, 289, 77)
 SKIP = QRect(300, 1215, 170, 55)
@@ -26,8 +26,10 @@ class Intro(QDialog):
         self.setWindowTitle("뭐라노?")
         self.setWindowIcon(icons.icon())
         self.original = QPixmap(str(IMAGE))
-        self.scale = WIDTH / self.original.width()
-        self.pix = self.original.scaledToWidth(WIDTH, Qt.SmoothTransformation)
+        # 안내 창과 같은 폭으로, 단 화면 높이를 넘지 않게 줄인다
+        self.scale = min(WIDTH / self.original.width(), max_height() / self.original.height())
+        self.pix = self.original.scaled(int(self.original.width() * self.scale), int(self.original.height() * self.scale),
+                                        Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.setFixedSize(self.pix.size())
         self.setMouseTracking(True)
         self.skipped = False
