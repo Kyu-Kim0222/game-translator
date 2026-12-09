@@ -8,12 +8,13 @@ FR-15: 모드팩에서 미리 번역한 문장(pre 표)은 "정리한 모양"(mo
 import hashlib
 import json
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
 from src import translator
-from src.modpack import normalize
+from src.modpack import fill_template, has_placeholder, normalize, template_regex
 
 DB = Path(os.environ["LOCALAPPDATA"]) / "game-translator" / "cache.sqlite"
 
@@ -46,10 +47,33 @@ def translate_cached(text: str, profile: dict | None = None, context=()) -> str:
             row = con.execute("SELECT ko FROM pre WHERE norm = ?", (normalize(text),)).fetchone()
     if row:
         return row[0]
+    filled = _from_template(text, profile)
+    if filled:
+        return filled
     ko = translator.translate(text, profile, context)
     with _connect() as con:
         con.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, ko))
     return ko
+
+
+_templates = {"count": -1, "items": []}
+
+
+def _from_template(text, profile):
+    """미리 번역한 문장 중 "Nutrients: %s"처럼 빈칸이 있는 것과 맞으면, 빈칸의 값만 채워 돌려준다.
+    빈칸 값에 영어가 있으면 그것도 번역한다 (예: Vegetable → 채소). 맞는 것이 없으면 None."""
+    with _connect() as con:
+        count = con.execute("SELECT COUNT(*) FROM pre").fetchone()[0]
+        if count != _templates["count"]:  # 미리 번역이 늘었을 때만 다시 읽는다
+            rows = con.execute("SELECT en, ko FROM pre").fetchall()
+            _templates["items"] = [(template_regex(en), ko) for en, ko in rows if has_placeholder(en)]
+            _templates["count"] = count
+    for pattern, ko in _templates["items"]:
+        match = pattern.match(text)
+        if match:
+            values = [translate_cached(v, profile) if re.search(r"[A-Za-z]{2}", v) else v for v in match.groups()]
+            return fill_template(ko, values)
+    return None
 
 
 def pretranslated_norms():

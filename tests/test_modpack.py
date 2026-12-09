@@ -20,7 +20,7 @@ def make_pack(base: Path):
     (base / "mods").mkdir(parents=True)
     lang = {"quest.desc": "Place it by your chest, plug in the terminal, and enjoy some simple storage!",
             "quest.hops": "§aHops grow downward!§r Plant them on the underside of any solid block.",
-            "item.ingot": "Iron Ingot", "placeholder": "%s"}
+            "item.ingot": "Iron Ingot", "placeholder": "%s", "tooltip.nutrients": "Nutrients: %s"}
     with zipfile.ZipFile(base / "mods" / "test-mod.jar", "w") as z:
         z.writestr("assets/testmod/lang/en_us.json", json.dumps(lang))
 
@@ -35,7 +35,7 @@ def test_pretranslate_then_lookup():
         profile = translator.load_profile("minecraft")
 
         done, total = pretranslate(tmp / "pack", profile, lambda d, t: None, threading.Event())
-        assert total == 3, f"번역할 문장은 3개여야 함 (%s 제외): {total}"
+        assert total == 4, f"번역할 문장은 4개여야 함 (%s만 있는 것 제외): {total}"
         assert jar.read_bytes() == before, "모드 파일이 바뀌었음"
 
         calls, original = [], translator._ask
@@ -50,6 +50,11 @@ def test_pretranslate_then_lookup():
         finally:
             translator._ask = original
         assert not calls, f"미리 번역했는데 모델을 다시 불렀음 ({len(calls)}회)"
+
+        # 빈칸(%s)이 있는 문장: 화면에는 값이 채워져 나온다. 틀은 미리 번역한 것을 쓰고 빈칸 값만 채운다.
+        ko = cache.translate_cached("Nutrients: Vegetable (1.5%)", profile)
+        print(f"Nutrients: Vegetable (1.5%)\n  → {ko}")
+        assert ko and "%s" not in ko and "1.5%" in ko, f"빈칸 채우기 실패: {ko}"
 
         again, _ = pretranslate(tmp / "pack", profile, lambda d, t: None, threading.Event())
         assert again == 0, "두 번째 실행은 이미 한 문장을 건너뛰어야 함"
