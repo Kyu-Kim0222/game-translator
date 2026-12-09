@@ -35,7 +35,7 @@ from src import settings as config  # noqa: E402
 from src import translator  # noqa: E402
 from src.cache import translate_cached  # noqa: E402
 from src import startup  # noqa: E402
-from src.capture import browser_top_margin, capture_foreground, foreground_title  # noqa: E402
+from src.capture import capture_foreground, foreground_exe, foreground_title, top_margin  # noqa: E402
 from src.colors import as_array, box_colors  # noqa: E402
 from src.modpack import default_folder  # noqa: E402
 from src.ocr import read_lines  # noqa: E402
@@ -100,8 +100,8 @@ def run_pipeline(events, profile, region=None, cancel=None):
     events.started.emit(rect)
     events.status.emit("글자 읽는 중…")
     lines = lines_to_translate(read_lines(image))
-    if region is None:  # 브라우저면 위쪽 탭·주소창 글자는 뺀다 (FR-18)
-        top = browser_top_margin()
+    if region is None:  # 창 제목 줄, 브라우저면 탭·주소창 글자는 뺀다 (FR-18)
+        top = top_margin()
         lines = [x for x in lines if x["box"][1] >= top]
     paragraphs = group_paragraphs(lines, image)
     pixels = as_array(image)
@@ -229,12 +229,13 @@ class TranslatorApp:
         config.save(self.settings)
 
     def active_profile(self):
-        """지금 번역에 쓸 게임 프로필. "자동"이면 앞에 있는 창 제목에 프로필의 단서(windows)가 있는지 본다."""
+        """지금 번역에 쓸 게임 프로필. "자동"이면 앞에 있는 창 제목(windows)이나 프로그램 이름(programs)을 본다.
+        모드팩은 창 제목이 모드팩 이름(예: "Homestead")이라, 마인크래프트는 프로그램 이름(javaw.exe)으로 알아본다."""
         if self.settings["profile"] != "auto":
             return self.profiles[self.settings["profile"]]
-        title = foreground_title().lower()
+        title, exe = foreground_title().lower(), foreground_exe()
         for profile in self.profiles.values():
-            if any(word.lower() in title for word in profile.get("windows", [])):
+            if any(word.lower() in title for word in profile.get("windows", [])) or exe in profile.get("programs", []):
                 return profile
         return self.profiles["general"]
 

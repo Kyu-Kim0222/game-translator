@@ -22,6 +22,9 @@ def test_rules():
     assert not needs_translation("120")
     assert not needs_translation("16 / 64")
     assert not needs_translation("Eł")  # OCR이 한글을 잘못 읽은 부스러기
+    assert not needs_translation("THDI")  # 아이콘을 글자로 잘못 읽은 것 (Kyu F10 신고)
+    assert not needs_translation("HP")
+    assert needs_translation("START")
 
 
 def test_mixed_fixtures_keep_only_english():

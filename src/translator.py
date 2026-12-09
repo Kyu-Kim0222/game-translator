@@ -81,4 +81,7 @@ def translate(text: str, profile: dict | None = None, context=()) -> str:
     # 이런 결과는 화면에 띄우지 않도록 빈 문자열로 돌려준다.
     if len(result) > max(3 * len(text), len(text) + 30):
         return ""
+    # 원문에 없던 화살표는 번역이 아니라 "원문 → 번역" 모양의 설명이다 (예: "THDI → 티에이디아이")
+    if any(arrow in result and arrow not in text for arrow in ("→", "->")):
+        return ""
     return result

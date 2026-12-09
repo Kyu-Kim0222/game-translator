@@ -21,6 +21,9 @@ CASES = [
     ("guidebook_sleep.png", "Killing the innocent & bad sleep will make you go insane, but quality food", ["Sleep", "Sanity"]),
     ("book_written_page.png", "I love you so much that i remember your entire routine", ["Sign", "Done"]),
     ("questbook_01.png", None, ["SCHOOL OF MAGIC", "COZY LIFE", "ENCYCLOPEDIA"]),
+    # 퀘스트 챕터 목록: 제목이 줄마다 하나씩이라 하나로 묶이면 안 된다 (Kyu F10 신고)
+    ("homestead_chapters.png", None, ["The First Sprout", "The Heart of The Homestead", "Whispers of the Wilds",
+                                      "Seasoned and Settled", "Bread 'n' Butter", "Echoes of the Void"]),
 ]
 
 

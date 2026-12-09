@@ -37,23 +37,33 @@ BROWSERS = {"chrome.exe", "whale.exe", "firefox.exe", "msedge.exe", "opera.exe",
 BROWSER_TOP = 120  # 100% 화면 배율에서 탭 줄 + 주소창 + 북마크 줄 높이(픽셀). 배율에 맞춰 늘린다
 
 
-def browser_top_margin():
-    """맨 앞 창이 인터넷 브라우저면, 위쪽 탭·주소창 높이(픽셀)를 돌려준다. 아니면 0. (FR-18)
-    창 주인 프로그램 이름만 보는 가벼운 확인이라 메모리를 더 쓰지 않는다."""
+def foreground_exe():
+    """맨 앞 창 주인 프로그램 이름 (예: "javaw.exe"). 이름만 보는 가벼운 확인이라 게임에 손대지 않는다."""
     hwnd = user32.GetForegroundWindow()
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
     handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid.value)  # 이름만 읽는 권한
     if not handle:
-        return 0
+        return ""
     try:
         buf, size = ctypes.create_unicode_buffer(512), wintypes.DWORD(512)
         ctypes.windll.kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(size))
     finally:
         ctypes.windll.kernel32.CloseHandle(handle)
-    if buf.value.rsplit("\\", 1)[-1].lower() not in BROWSERS:
-        return 0
-    return int(BROWSER_TOP * user32.GetDpiForWindow(hwnd) / 96)
+    return buf.value.rsplit("\\", 1)[-1].lower()
+
+
+def top_margin():
+    """캡처한 창 그림에서 번역하지 않을 위쪽 높이(픽셀).
+    - 창 제목 줄: 게임 내용이 아니다 (예: 모드팩 이름 "Homestead"가 번역되어 덮이던 문제)
+    - 인터넷 브라우저면 탭 줄·주소창·북마크 줄도 뺀다 (FR-18)"""
+    hwnd = user32.GetForegroundWindow()
+    origin = wintypes.POINT(0, 0)
+    user32.ClientToScreen(hwnd, ctypes.byref(origin))  # 제목 줄 아래, 실제 게임 화면이 시작하는 곳
+    title_bar = max(0, origin.y - foreground_window_rect()[1])
+    if foreground_exe() not in BROWSERS:
+        return title_bar
+    return title_bar + int(BROWSER_TOP * user32.GetDpiForWindow(hwnd) / 96)
 
 
 def capture_foreground(region=None):
